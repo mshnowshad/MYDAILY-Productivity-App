@@ -1,0 +1,6 @@
+{
+  "name": "MYDAILY",
+  "description": "Offline-first everyday productivity app for students and general users.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

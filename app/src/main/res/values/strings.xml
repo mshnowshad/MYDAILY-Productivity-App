@@ -1,0 +1,277 @@
+<resources>
+    <string name="app_name">MYDAILY</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home Header -->
+    <string name="greeting_morning">Good Morning</string>
+    <string name="greeting_afternoon">Good Afternoon</string>
+    <string name="greeting_evening">Good Evening</string>
+    <string name="action_customize">Customize</string>
+    <string name="sample_data_badge">Sample UI data for preview</string>
+
+    <!-- Money Card -->
+    <string name="widget_money_title">Today\'s Money</string>
+    <string name="money_current_balance_label">Net Balance</string>
+    <string name="money_income_chip_format">All Income: %1$s</string>
+    <string name="money_spent_chip_format">All Expense: %1$s</string>
+    <string name="money_due_chip_format">Due / Loan: %1$s</string>
+
+    <!-- Habits Card -->
+    <string name="widget_habits_title">Daily Habits</string>
+    <string name="habits_progress_format">%1$d of %2$d completed</string>
+    <string name="habits_empty_message">No habits added yet</string>
+
+    <!-- Clock & Timer Card -->
+    <string name="widget_clock_title">Clock &amp; Timer</string>
+    <string name="clock_focus_summary_format">%1$dm focus today</string>
+    <string name="clock_quick_focus_cta">25m Focus</string>
+
+    <!-- Water Reminder Card -->
+    <string name="widget_water_title">Water Reminder</string>
+    <string name="water_status_active">Active</string>
+    <string name="water_status_sleeping">Quiet hours</string>
+    <string name="water_status_off">Paused</string>
+    <string name="water_next_in_format">Next in %1$dm</string>
+    <string name="water_quiet_until_format">Quiet until %1$s</string>
+
+    <!-- Shorts & Reels Blocker Card -->
+    <string name="widget_blocker_title">Shorts &amp; Reels Blocker</string>
+    <string name="blocker_active_summary_format">%1$d of %2$d active · %3$s</string>
+    <string name="blocker_paused_summary">All platform blockers paused</string>
+    <string name="blocker_toggle_cd">Toggle Shorts and Reels blocker preview</string>
+
+    <!-- Customize Dashboard Sheet -->
+    <string name="customize_sheet_title">Customize Dashboard</string>
+    <string name="customize_sheet_subtitle">Show, hide, or reorder cards on your Home screen.</string>
+    <string name="customize_reset">Reset default</string>
+    <string name="customize_done">Done</string>
+    <string name="customize_move_up_cd">Move %1$s up</string>
+    <string name="customize_move_down_cd">Move %1$s down</string>
+    <string name="customize_toggle_cd">Show or hide %1$s</string>
+
+    <!-- Empty Dashboard State -->
+    <string name="home_all_hidden_title">Your dashboard is clear</string>
+    <string name="home_all_hidden_body">All widgets are hidden. Tap Customize to turn cards back on.</string>
+
+    <!-- Tools Screen & Pinned Shortcuts -->
+    <string name="tools_screen_title">Tools</string>
+    <string name="tools_screen_subtitle">MYDAILY productivity hub</string>
+    <string name="action_pin_tools">Pin Tools</string>
+    <string name="tool_money_name">Income &amp; Expense</string>
+    <string name="tool_money_short">Money</string>
+    <string name="tool_money_subtitle">Daily money &amp; reports</string>
+    <string name="tool_habits_name">Habit Tracker</string>
+    <string name="tool_habits_short">Habits</string>
+    <string name="tool_habits_subtitle">Streaks &amp; completion history</string>
+    <string name="tool_clock_name">Clock &amp; Time Tools</string>
+    <string name="tool_clock_short">Clock</string>
+    <string name="tool_clock_subtitle">Flip clock, stopwatch &amp; timer</string>
+    <string name="tool_blocker_name">Shorts &amp; Reels Blocker</string>
+    <string name="tool_blocker_short">Blocker</string>
+    <string name="tool_blocker_subtitle">YouTube, Facebook &amp; Instagram</string>
+    <string name="tool_water_name">Water Reminder</string>
+    <string name="tool_water_short">Water</string>
+    <string name="tool_water_subtitle">Custom intervals &amp; sleep hours</string>
+
+    <string name="pinned_bar_label">Pinned</string>
+    <string name="pinned_edit_cd">Customize pinned tools</string>
+    <string name="pin_sheet_title">Pin Quick Tools</string>
+    <string name="pin_sheet_subtitle">Select up to 2 tools to keep right above the navigation bar.</string>
+    <string name="pin_sheet_count_format">%1$d of 2 pinned</string>
+    <string name="pin_sheet_limit_hint">2 pinned already. Unpin one first to select another.</string>
+    <string name="pin_action_pin">Pin</string>
+    <string name="pin_action_unpin">Pinned</string>
+    <string name="pin_clear_all">Unpin all</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_screen_title">Settings</string>
+    <string name="settings_screen_subtitle">MYDAILY preferences &amp; privacy</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_language_label">App Language</string>
+    <string name="settings_language_hint">Switch the entire MYDAILY app between English and বাংলা</string>
+    <string name="language_english">English</string>
+    <string name="language_bangla">বাংলা</string>
+
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_label">App Theme</string>
+    <string name="settings_theme_hint">Choose Light Mode, Dark Mode, or System Default</string>
+    <string name="theme_mode_system">System Default</string>
+    <string name="theme_mode_light">Light Mode</string>
+    <string name="theme_mode_dark">Dark Mode</string>
+
+    <string name="settings_section_data_management">Data Management</string>
+    <string name="settings_export_data_title">Export Data</string>
+    <string name="settings_export_data_subtitle">Save JSON backup or CSV table via device file picker</string>
+    <string name="settings_import_data_title">Import Data</string>
+    <string name="settings_import_data_subtitle">Preview, check duplicates &amp; restore from JSON or CSV</string>
+
+    <string name="settings_section_customization">Dashboard &amp; Shortcuts</string>
+    <string name="settings_home_widgets_title">Home Dashboard Widgets</string>
+    <string name="settings_home_widgets_subtitle">Show, hide &amp; reorder Home cards</string>
+    <string name="settings_pinned_tools_title">Pinned Tool Shortcuts</string>
+    <string name="settings_pinned_tools_none">None pinned · Tap to select up to 2</string>
+    <string name="settings_pinned_tools_format">%1$d pinned · %2$s</string>
+
+    <string name="settings_section_defaults">Tool Defaults</string>
+    <string name="settings_currency_title">Default Currency</string>
+    <string name="settings_currency_value">BDT (৳)</string>
+    <string name="settings_currency_sheet_title">Display Currency</string>
+    <string name="settings_currency_sheet_subtitle">Changes the currency symbol across MYDAILY without modifying or converting saved amounts.</string>
+    <string name="currency_bdt">BDT (৳)</string>
+    <string name="currency_usd">USD ($)</string>
+    <string name="currency_eur">EUR (€)</string>
+    <string name="currency_gbp">GBP (£)</string>
+    <string name="currency_inr">INR (₹)</string>
+    <string name="settings_water_quiet_title">Water Quiet Hours</string>
+    <string name="settings_water_quiet_value">10:00 PM – 7:00 AM</string>
+    <string name="settings_blocker_platforms_title">Shorts &amp; Reels Blocker</string>
+    <string name="settings_blocker_platforms_value">YouTube &amp; Instagram selected</string>
+
+    <string name="settings_section_privacy">Permissions &amp; Privacy</string>
+    <string name="settings_permissions_title">Permission Information</string>
+    <string name="settings_permissions_subtitle">Notifications, Accessibility &amp; Alarms</string>
+    <string name="settings_offline_privacy_title">Offline-First Storage</string>
+    <string name="settings_offline_privacy_subtitle">All data stays on this device · No cloud sync</string>
+
+    <string name="settings_section_about">About MYDAILY</string>
+    <string name="settings_version_title">App Version</string>
+    <string name="settings_version_value">MYDAILY v1.0</string>
+    <string name="settings_licenses_title">Open-Source Notices</string>
+    <string name="settings_licenses_subtitle">View third-party library licenses</string>
+
+    <!-- Income & Expense Tracker -->
+    <string name="ie_screen_title">Income &amp; Expense</string>
+    <string name="ie_screen_subtitle">Offline money ledger · %1$s</string>
+    <string name="ie_back_cd">Go back</string>
+    <string name="ie_net_balance_label">Net Balance</string>
+    <string name="ie_total_income_label">All Income</string>
+    <string name="ie_total_expense_label">All Expense</string>
+    <string name="ie_total_due_label">Due / Loan</string>
+    <string name="ie_entry_count_format">%1$d transactions</string>
+    <string name="ie_search_placeholder">Search note or category…</string>
+    <string name="ie_clear_search_cd">Clear search</string>
+
+    <string name="ie_history_all">All</string>
+    <string name="ie_history_income">Income</string>
+    <string name="ie_history_expense">Expense</string>
+
+    <string name="ie_filter_all">All Dates</string>
+    <string name="ie_filter_today">Today</string>
+    <string name="ie_filter_week">This Week</string>
+    <string name="ie_filter_month">This Month</string>
+    <string name="ie_filter_custom">Custom</string>
+    <string name="ie_filter_custom_range_format">%1$s – %2$s</string>
+    <string name="ie_filter_all_categories">All Categories</string>
+
+    <string name="ie_type_income">Income</string>
+    <string name="ie_type_expense">Expense</string>
+    <string name="ie_add_fab_label">Add</string>
+    <string name="ie_add_income_title">Add Income</string>
+    <string name="ie_add_expense_title">Add Expense</string>
+    <string name="ie_edit_income_title">Edit Income</string>
+    <string name="ie_edit_expense_title">Edit Expense</string>
+    <string name="ie_note_label">Note</string>
+    <string name="ie_note_placeholder">Enter note in English or বাংলা</string>
+    <string name="ie_no_note_fallback">Untitled transaction</string>
+    <string name="ie_amount_label">Amount (%1$s)</string>
+    <string name="ie_amount_placeholder">0.00</string>
+    <string name="ie_category_label">Category</string>
+    <string name="ie_custom_category_label">Custom category name</string>
+    <string name="ie_custom_category_placeholder">e.g. Tuition, Rent</string>
+    <string name="ie_date_label">Date</string>
+    <string name="ie_save_button">Save</string>
+    <string name="ie_cancel_button">Cancel</string>
+    <string name="ie_edit_cd">Edit transaction</string>
+    <string name="ie_delete_cd">Delete transaction</string>
+
+    <string name="ie_error_invalid_amount">Enter a valid amount greater than 0 (max 2 decimals).</string>
+    <string name="ie_error_empty_category">Please choose or enter a category.</string>
+
+    <string name="ie_delete_dialog_title">Delete Transaction?</string>
+    <string name="ie_delete_dialog_warning">This action permanently removes this record and cannot be undone.</string>
+    <string name="ie_delete_confirm_button">Delete</string>
+
+    <string name="ie_empty_title">No transactions yet</string>
+    <string name="ie_empty_body">Tap Add to record your first income or expense.</string>
+    <string name="ie_empty_search_title">No matching records</string>
+    <string name="ie_empty_search_body">Try changing your search text or filter.</string>
+
+    <!-- Standard Transaction Categories -->
+    <string name="ie_cat_salary">Salary</string>
+    <string name="ie_cat_freelance">Freelance</string>
+    <string name="ie_cat_gift">Gift &amp; Bonus</string>
+    <string name="ie_cat_due">Due</string>
+    <string name="ie_cat_other_income">Other Income</string>
+    <string name="ie_cat_food">Food &amp; Dining</string>
+    <string name="ie_cat_transport">Transport</string>
+    <string name="ie_cat_shopping">Shopping</string>
+    <string name="ie_cat_bills">Bills &amp; Utilities</string>
+    <string name="ie_cat_health">Health</string>
+    <string name="ie_cat_education">Education</string>
+    <string name="ie_cat_other_expense">Other Expense</string>
+    <string name="ie_cat_custom">Custom</string>
+
+    <!-- Centralized Data Management (Settings) -->
+    <string name="dm_export_sheet_title">Export Data</string>
+    <string name="dm_export_sheet_subtitle">Choose file format and which MYDAILY tool data to back up.</string>
+    <string name="dm_format_label">File Format</string>
+    <string name="dm_format_json">JSON (.json)</string>
+    <string name="dm_format_json_desc">Full structured multi-tool backup</string>
+    <string name="dm_format_csv">CSV (.csv)</string>
+    <string name="dm_format_csv_desc">UTF-8 spreadsheet for a single tool</string>
+    <string name="dm_scope_label">Tool Data to Include</string>
+    <string name="dm_scope_all_tools">All Supported Tools</string>
+    <string name="dm_scope_all_tools_hint">Available for JSON full app backup</string>
+    <string name="dm_scope_upcoming_badge">Tool upcoming</string>
+    <string name="dm_export_choose_location">Choose Save Location</string>
+
+    <string name="dm_import_sheet_title">Import Data</string>
+    <string name="dm_import_sheet_subtitle">Select a JSON or CSV file to validate and preview before importing.</string>
+    <string name="dm_import_pick_file">Select JSON or CSV File</string>
+    <string name="dm_import_pick_another">Choose Another File</string>
+    <string name="dm_import_steps_title">Safe Import Workflow</string>
+    <string name="dm_import_step_1">1. Detect format and source tool automatically</string>
+    <string name="dm_import_step_2">2. Validate fields and show preview counts</string>
+    <string name="dm_import_step_3">3. Detect duplicates and ask your conflict choice</string>
+    <string name="dm_conflict_options_label">Conflict Resolution Options</string>
+    <string name="dm_conflict_skip">Skip duplicate records (recommended)</string>
+    <string name="dm_conflict_replace">Replace matching records after confirmation</string>
+    <string name="dm_conflict_new_only">Import only new records</string>
+    <string name="dm_import_preview_title">Import Preview</string>
+    <string name="dm_detected_format_label">Format: %1$s</string>
+    <string name="dm_detected_tools_label">Source tools: %1$s</string>
+    <string name="dm_preview_counts_format">Valid: %1$d · Invalid: %2$d · New: %3$d · Duplicates: %4$d</string>
+    <string name="dm_sample_records_label">Sample records</string>
+    <string name="dm_invalid_rows_label">Validation issues (first %1$d shown)</string>
+    <string name="dm_invalid_row_item_format">Row %1$d: %2$s</string>
+    <string name="dm_no_valid_records">No valid records found to import.</string>
+    <string name="dm_confirm_import_button">Confirm Import</string>
+    <string name="dm_overwrite_dialog_title">Replace Matching Records?</string>
+    <string name="dm_overwrite_dialog_body">%1$d existing record(s) have matching IDs and will be replaced with the imported file data. Other existing records remain untouched.</string>
+    <string name="dm_overwrite_confirm_button">Yes, Replace</string>
+    <string name="dm_export_success_format">Exported %1$d record(s) successfully.</string>
+    <string name="dm_export_error">Could not save the export file. Please try again.</string>
+    <string name="dm_import_read_error">Could not read the selected file.</string>
+    <string name="dm_import_apply_error">Import failed. No changes were saved.</string>
+    <string name="dm_import_success_format">Import complete: %1$d added, %2$d replaced, %3$d skipped.</string>
+
+    <string name="dm_err_empty_file">The selected file is empty.</string>
+    <string name="dm_err_unsupported_format">Unsupported file format. Please choose a MYDAILY JSON or CSV file.</string>
+    <string name="dm_err_invalid_json">Invalid or unrecognized MYDAILY JSON backup format.</string>
+    <string name="dm_err_missing_csv_header">Missing required CSV columns (id, type, amount, categoryKey, transactionDateMillis).</string>
+    <string name="dm_err_missing_id">Missing record ID</string>
+    <string name="dm_err_invalid_type">Invalid type (must be INCOME or EXPENSE)</string>
+    <string name="dm_err_invalid_amount">Invalid amount (must be > 0 with max 2 decimals)</string>
+    <string name="dm_err_missing_category">Missing category</string>
+    <string name="dm_err_invalid_date">Invalid transaction date</string>
+    <string name="dm_err_duplicate_in_file">Duplicate ID inside file</string>
+
+    <!-- Preview Interaction Feedback -->
+    <string name="preview_click_feedback_format">%1$s screen will be designed next in our review flow.</string>
+    <string name="preview_focus_shortcut_feedback">25-minute focus timer shortcut tapped (screen design upcoming).</string>
+    <string name="preview_setting_feedback_format">%1$s sub-screen will be designed in the next review steps.</string>
+</resources>
