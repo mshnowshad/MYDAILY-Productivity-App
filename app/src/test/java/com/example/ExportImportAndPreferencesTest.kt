@@ -150,7 +150,7 @@ class ExportImportAndPreferencesTest {
             selectedTool = BackupToolId.INCOME_EXPENSE
         )
         assertTrue(payload.contains("\"app\": \"MYDAILY\""))
-        assertTrue(payload.contains("\"schemaVersion\": 1"))
+        assertTrue(payload.contains("\"schemaVersion\": 2"))
         assertTrue(payload.contains("income_expense"))
         assertTrue(payload.contains("450.50"))
         assertTrue(payload.contains("মাসিক বেতন"))
@@ -339,7 +339,7 @@ class ExportImportAndPreferencesTest {
                 type = TransactionType.INCOME,
                 amountPaisa = 500_000L,
                 currency = AppCurrency.USD,
-                categoryKey = TransactionCategoryPreset.DUE.key,
+                categoryKey = "due",
                 note = "ধার নেওয়া",
                 transactionDateMillis = 1_765_005_000_000L
             ),
@@ -354,7 +354,7 @@ class ExportImportAndPreferencesTest {
             )
         )
 
-        // JSON roundtrip
+        // JSON roundtrip (legacy INCOME + categoryKey='due' upgrades cleanly to BORROW)
         val jsonPayload = JsonExporter.export(recordsWithDue, listOf(BackupToolId.INCOME_EXPENSE))
         val jsonTarget = InMemoryTransactionStore()
         val jsonImportManager = DataImportManager(jsonTarget)
@@ -364,13 +364,14 @@ class ExportImportAndPreferencesTest {
         val jsonRestored = jsonTarget.getAllSnapshot()
         assertEquals(3, jsonRestored.size)
         val restoredDueJson = jsonRestored.first { it.id == "tx-due" }
+        assertEquals(TransactionType.BORROW, restoredDueJson.type)
         assertTrue(restoredDueJson.isDue)
         assertEquals(AppCurrency.USD, restoredDueJson.currency)
         val jsonSummary = TransactionFilterEngine.calculateSummary(jsonRestored)
         assertEquals(700_000L, jsonSummary.totalIncomePaisa)
         assertEquals(300_000L, jsonSummary.totalExpensePaisa)
-        assertEquals(500_000L, jsonSummary.totalDuePaisa)
-        assertEquals(400_000L, jsonSummary.netBalancePaisa)
+        assertEquals(500_000L, jsonSummary.totalPayableDuePaisa)
+        assertEquals(900_000L, jsonSummary.accountBalancePaisa)
 
         // CSV roundtrip
         val csvPayload = CsvExporter.exportTransactions(recordsWithDue)
@@ -382,12 +383,13 @@ class ExportImportAndPreferencesTest {
         val csvRestored = csvTarget.getAllSnapshot()
         assertEquals(3, csvRestored.size)
         val restoredDueCsv = csvRestored.first { it.id == "tx-due" }
+        assertEquals(TransactionType.BORROW, restoredDueCsv.type)
         assertTrue(restoredDueCsv.isDue)
         assertEquals(AppCurrency.USD, restoredDueCsv.currency)
         val csvSummary = TransactionFilterEngine.calculateSummary(csvRestored)
         assertEquals(700_000L, csvSummary.totalIncomePaisa)
         assertEquals(300_000L, csvSummary.totalExpensePaisa)
-        assertEquals(500_000L, csvSummary.totalDuePaisa)
-        assertEquals(400_000L, csvSummary.netBalancePaisa)
+        assertEquals(500_000L, csvSummary.totalPayableDuePaisa)
+        assertEquals(900_000L, csvSummary.accountBalancePaisa)
     }
 }

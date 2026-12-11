@@ -134,6 +134,7 @@ class DashboardAndPinPersistenceTest {
             assertEquals(
                 listOf(
                     DashboardWidgetConfig(DashboardWidgetId.MONEY, isVisible = false),
+                    DashboardWidgetConfig(DashboardWidgetId.TASKS, isVisible = true),
                     DashboardWidgetConfig(DashboardWidgetId.WATER_REMINDER, isVisible = true),
                     DashboardWidgetConfig(DashboardWidgetId.HABITS, isVisible = true),
                     DashboardWidgetConfig(DashboardWidgetId.CLOCK_TIMER, isVisible = true),
@@ -180,6 +181,7 @@ class DashboardAndPinPersistenceTest {
         val customWidgets = listOf(
             DashboardWidgetConfig(DashboardWidgetId.HABITS, isVisible = true),
             DashboardWidgetConfig(DashboardWidgetId.MONEY, isVisible = false),
+            DashboardWidgetConfig(DashboardWidgetId.TASKS, isVisible = true),
             DashboardWidgetConfig(DashboardWidgetId.CLOCK_TIMER, isVisible = true),
             DashboardWidgetConfig(DashboardWidgetId.WATER_REMINDER, isVisible = false),
             DashboardWidgetConfig(DashboardWidgetId.SHORTS_BLOCKER, isVisible = true)
@@ -231,7 +233,7 @@ class DashboardAndPinPersistenceTest {
         val partialWidgets = UserPreferencesRepository.decodeWidgetConfigs(
             "INVALID:0,CLOCK_TIMER:0,HABITS:1,CLOCK_TIMER:1"
         )
-        assertEquals(5, partialWidgets.size)
+        assertEquals(6, partialWidgets.size)
         assertEquals(DashboardWidgetId.CLOCK_TIMER, partialWidgets[0].id)
         assertFalse(partialWidgets[0].isVisible)
         assertEquals(DashboardWidgetId.HABITS, partialWidgets[1].id)

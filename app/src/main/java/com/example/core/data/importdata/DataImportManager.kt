@@ -3,18 +3,23 @@ package com.example.core.data.importdata
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.room.withTransaction
+import com.example.core.data.database.AppDatabase
 import com.example.core.data.repositories.TransactionDataSource
 import com.example.core.data.validation.BackupFileFormat
 import com.example.core.data.validation.ImportConflictStrategy
 import com.example.core.data.validation.ImportExecutionResult
 import com.example.core.data.validation.ImportIssueReason
 import com.example.core.data.validation.ImportPreviewReport
+import com.example.screens.tools.task_manager.data.TaskDataSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.nio.charset.StandardCharsets
 
 class DataImportManager(
-    private val transactionRepository: TransactionDataSource
+    private val transactionRepository: TransactionDataSource,
+    private val taskRepository: TaskDataSource? = null,
+    private val database: AppDatabase? = null
 ) {
 
     suspend fun inspectUri(
@@ -65,9 +70,10 @@ class DataImportManager(
             )
 
         val existingIds = transactionRepository.getExistingIds()
+        val existingTaskIds = taskRepository?.getExistingIds().orEmpty()
         return when (format) {
-            BackupFileFormat.JSON -> JsonImporter.parseAndValidate(trimmed, existingIds)
-            BackupFileFormat.CSV -> CsvImporter.parseAndValidate(trimmed, existingIds)
+            BackupFileFormat.JSON -> JsonImporter.parseAndValidate(trimmed, existingIds, existingTaskIds)
+            BackupFileFormat.CSV -> CsvImporter.parseAndValidate(trimmed, existingIds, existingTaskIds)
         }
     }
 
@@ -80,33 +86,77 @@ class DataImportManager(
         }
 
         val currentIds = transactionRepository.getExistingIds()
-        val matching = report.validTransactions.filter { it.id in currentIds }
-        val newOnly = report.validTransactions.filter { it.id !in currentIds }
+        val matchingTx = report.validTransactions.filter { it.id in currentIds }
+        val newTx = report.validTransactions.filter { it.id !in currentIds }
 
-        return when (strategy) {
-            ImportConflictStrategy.SKIP_DUPLICATES,
-            ImportConflictStrategy.IMPORT_NEW_ONLY -> {
-                transactionRepository.applyImport(
-                    toUpsert = emptyList(),
-                    toInsertIgnore = newOnly
-                )
-                ImportExecutionResult(
-                    insertedCount = newOnly.size,
-                    replacedCount = 0,
-                    skippedCount = matching.size
+        val currentTaskIds = taskRepository?.getExistingIds().orEmpty()
+        val matchingTasks = report.validTasks.filter { it.id in currentTaskIds }
+        val newTasks = report.validTasks.filter { it.id !in currentTaskIds }
+
+        val replaceMatching = strategy == ImportConflictStrategy.REPLACE_MATCHING
+
+        val hasFinancePayload = report.validTransactions.isNotEmpty() ||
+            report.accounts.isNotEmpty() ||
+            report.persons.isNotEmpty() ||
+            report.categories.isNotEmpty() ||
+            report.receivables.isNotEmpty() ||
+            report.payables.isNotEmpty() ||
+            report.settlements.isNotEmpty()
+
+        val hasTaskPayload = report.validTasks.isNotEmpty()
+        if (hasTaskPayload && taskRepository == null) {
+            throw IllegalStateException("Task repository is required to import task records")
+        }
+
+        val applyBlock: suspend () -> Unit = {
+            if (hasFinancePayload) {
+                transactionRepository.applyFullBackupImport(
+                    transactions = report.validTransactions,
+                    accounts = report.accounts,
+                    persons = report.persons,
+                    categories = report.categories,
+                    receivables = report.receivables,
+                    payables = report.payables,
+                    settlements = report.settlements,
+                    replaceMatching = replaceMatching
                 )
             }
-            ImportConflictStrategy.REPLACE_MATCHING -> {
-                transactionRepository.applyImport(
-                    toUpsert = matching,
-                    toInsertIgnore = newOnly
-                )
-                ImportExecutionResult(
-                    insertedCount = newOnly.size,
-                    replacedCount = matching.size,
-                    skippedCount = 0
-                )
+            if (hasTaskPayload) {
+                val repo = requireNotNull(taskRepository)
+                if (replaceMatching) {
+                    repo.applyImport(
+                        toUpsert = report.validTasks,
+                        toInsertIgnore = emptyList()
+                    )
+                } else {
+                    repo.applyImport(
+                        toUpsert = emptyList(),
+                        toInsertIgnore = newTasks
+                    )
+                }
             }
+        }
+
+        if (database != null) {
+            database.withTransaction {
+                applyBlock()
+            }
+        } else {
+            applyBlock()
+        }
+
+        return if (replaceMatching) {
+            ImportExecutionResult(
+                insertedCount = newTx.size + newTasks.size,
+                replacedCount = matchingTx.size + matchingTasks.size,
+                skippedCount = 0
+            )
+        } else {
+            ImportExecutionResult(
+                insertedCount = newTx.size + newTasks.size,
+                replacedCount = 0,
+                skippedCount = matchingTx.size + matchingTasks.size
+            )
         }
     }
 

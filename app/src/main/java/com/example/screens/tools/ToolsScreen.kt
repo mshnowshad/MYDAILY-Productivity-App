@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -69,8 +70,7 @@ fun ToolsScreen(
                 .padding(horizontal = horizontalMargin, vertical = MydailySpacing.lg)
         ) {
             ScreenHeader(
-                title = stringResource(R.string.tools_screen_title),
-                subtitle = stringResource(R.string.tools_screen_subtitle)
+                title = stringResource(R.string.tools_screen_title)
             ) {
                 OutlinedButton(
                     onClick = onOpenPinSheet,
@@ -100,7 +100,11 @@ fun ToolsScreen(
                 toolCards.forEach { item ->
                     ToolHubCard(
                         item = item,
-                        onClick = { onToolClick(item.id) }
+                        onClick = if (item.id.isImplemented) {
+                            { onToolClick(item.id) }
+                        } else {
+                            null
+                        }
                     )
                 }
             }
@@ -113,17 +117,29 @@ fun ToolsScreen(
 @Composable
 private fun ToolHubCard(
     item: ToolCardPreviewItem,
-    onClick: () -> Unit
+    onClick: (() -> Unit)?
 ) {
+    val isAvailable = item.id.isImplemented
     val semantic = MydailyTheme.semanticColors
-    val (pillBg, pillFg) = when (item.badgeTone) {
-        ToolBadgeTone.NEUTRAL -> semantic.surfaceContainer to MaterialTheme.colorScheme.onSurfaceVariant
-        ToolBadgeTone.PRIMARY -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        ToolBadgeTone.SUCCESS -> semantic.successContainer to semantic.success
+    val (pillBg, pillFg) = if (!isAvailable) {
+        semantic.surfaceContainer to MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        when (item.badgeTone) {
+            ToolBadgeTone.NEUTRAL -> semantic.surfaceContainer to MaterialTheme.colorScheme.onSurfaceVariant
+            ToolBadgeTone.PRIMARY -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+            ToolBadgeTone.SUCCESS -> semantic.successContainer to semantic.success
+        }
+    }
+    val badgeText = if (isAvailable) {
+        item.statusText
+    } else {
+        stringResource(R.string.tool_status_coming_soon)
     }
 
     MydailyDashboardCard(
-        modifier = Modifier.testTag("tool_hub_card_${item.id.name.lowercase()}"),
+        modifier = Modifier
+            .alpha(if (isAvailable) 1f else 0.70f)
+            .testTag("tool_hub_card_${item.id.name.lowercase()}"),
         onClick = onClick
     ) {
         Row(
@@ -134,13 +150,23 @@ private fun ToolHubCard(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(
+                        if (isAvailable) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            semantic.surfaceContainer
+                        }
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = item.id.icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = if (isAvailable) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -149,7 +175,11 @@ private fun ToolHubCard(
                 Text(
                     text = stringResource(item.id.titleRes),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (isAvailable) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -167,20 +197,22 @@ private fun ToolHubCard(
                     color = pillBg
                 ) {
                     Text(
-                        text = item.statusText,
+                        text = badgeText,
                         style = MaterialTheme.typography.labelMedium,
                         color = pillFg,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(MydailySpacing.sm))
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-            )
+            if (isAvailable) {
+                Spacer(modifier = Modifier.width(MydailySpacing.sm))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
     }
 }
@@ -192,23 +224,28 @@ fun sampleToolCards(): List<ToolCardPreviewItem> = listOf(
         badgeTone = ToolBadgeTone.NEUTRAL
     ),
     ToolCardPreviewItem(
-        id = MydailyToolId.HABIT_TRACKER,
-        statusText = "3 of 5 today",
+        id = MydailyToolId.TASK_MANAGER,
+        statusText = "0 due today",
         badgeTone = ToolBadgeTone.PRIMARY
     ),
     ToolCardPreviewItem(
+        id = MydailyToolId.HABIT_TRACKER,
+        statusText = "",
+        badgeTone = ToolBadgeTone.NEUTRAL
+    ),
+    ToolCardPreviewItem(
         id = MydailyToolId.CLOCK_TIMER,
-        statusText = "45m focus",
+        statusText = "",
         badgeTone = ToolBadgeTone.NEUTRAL
     ),
     ToolCardPreviewItem(
         id = MydailyToolId.SHORTS_BLOCKER,
-        statusText = "2 of 3 ON",
-        badgeTone = ToolBadgeTone.PRIMARY
+        statusText = "",
+        badgeTone = ToolBadgeTone.NEUTRAL
     ),
     ToolCardPreviewItem(
         id = MydailyToolId.WATER_REMINDER,
-        statusText = "Next 35m",
-        badgeTone = ToolBadgeTone.SUCCESS
+        statusText = "",
+        badgeTone = ToolBadgeTone.NEUTRAL
     )
 )

@@ -21,6 +21,25 @@ interface TransactionDao {
     @Query("SELECT id FROM transactions")
     suspend fun getAllIds(): List<String>
 
+    @Query("SELECT * FROM transactions WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): TransactionEntity?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE LOWER(categoryKey) = LOWER(:categoryKey)")
+    suspend fun countByCategoryKey(categoryKey: String): Int
+
+    @Query(
+        "UPDATE transactions " +
+            "SET categoryKey = :newCategoryKey, customCategoryName = :newCustomName, updatedAt = :updatedAt " +
+            "WHERE LOWER(categoryKey) = LOWER(:oldCategoryKey) AND UPPER(type) = UPPER(:type)"
+    )
+    suspend fun reassignCategory(
+        oldCategoryKey: String,
+        type: String,
+        newCategoryKey: String,
+        newCustomName: String?,
+        updatedAt: Long
+    )
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: TransactionEntity)
 

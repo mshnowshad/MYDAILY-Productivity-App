@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.Button
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.core.localization.WithActiveAppLanguage
 import com.example.screens.home.DashboardWidgetConfig
 import com.example.screens.home.DashboardWidgetId
 import com.example.theme.MydailySpacing
@@ -64,7 +66,8 @@ fun CustomizeDashboardSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = Modifier.testTag("customize_dashboard_sheet")
     ) {
-        Column(
+        WithActiveAppLanguage {
+            Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
@@ -126,6 +129,7 @@ fun CustomizeDashboardSheet(
             ) {
                 Text(text = stringResource(R.string.customize_done))
             }
+        }
         }
     }
 }
@@ -211,6 +215,7 @@ private fun CustomizeWidgetRow(
 @Composable
 private fun widgetDisplayName(id: DashboardWidgetId): String = when (id) {
     DashboardWidgetId.MONEY -> stringResource(R.string.widget_money_title)
+    DashboardWidgetId.TASKS -> stringResource(R.string.widget_tasks_title)
     DashboardWidgetId.HABITS -> stringResource(R.string.widget_habits_title)
     DashboardWidgetId.CLOCK_TIMER -> stringResource(R.string.widget_clock_title)
     DashboardWidgetId.WATER_REMINDER -> stringResource(R.string.widget_water_title)
@@ -219,6 +224,7 @@ private fun widgetDisplayName(id: DashboardWidgetId): String = when (id) {
 
 private fun widgetDisplayIcon(id: DashboardWidgetId): ImageVector = when (id) {
     DashboardWidgetId.MONEY -> Icons.Outlined.AccountBalanceWallet
+    DashboardWidgetId.TASKS -> Icons.Outlined.TaskAlt
     DashboardWidgetId.HABITS -> Icons.Outlined.CheckCircle
     DashboardWidgetId.CLOCK_TIMER -> Icons.Outlined.Timer
     DashboardWidgetId.WATER_REMINDER -> Icons.Outlined.WaterDrop

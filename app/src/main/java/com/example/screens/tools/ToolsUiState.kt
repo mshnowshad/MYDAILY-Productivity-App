@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.runtime.Immutable
@@ -15,37 +16,50 @@ enum class MydailyToolId(
     @StringRes val titleRes: Int,
     @StringRes val shortTitleRes: Int,
     @StringRes val subtitleRes: Int,
-    val icon: ImageVector
+    val icon: ImageVector,
+    val isImplemented: Boolean
 ) {
     INCOME_EXPENSE(
         titleRes = R.string.tool_money_name,
         shortTitleRes = R.string.tool_money_short,
         subtitleRes = R.string.tool_money_subtitle,
-        icon = Icons.Outlined.AccountBalanceWallet
+        icon = Icons.Outlined.AccountBalanceWallet,
+        isImplemented = true
+    ),
+    TASK_MANAGER(
+        titleRes = R.string.tool_tasks_name,
+        shortTitleRes = R.string.tool_tasks_short,
+        subtitleRes = R.string.tool_tasks_subtitle,
+        icon = Icons.Outlined.TaskAlt,
+        isImplemented = true
     ),
     HABIT_TRACKER(
         titleRes = R.string.tool_habits_name,
         shortTitleRes = R.string.tool_habits_short,
         subtitleRes = R.string.tool_habits_subtitle,
-        icon = Icons.Outlined.CheckCircle
+        icon = Icons.Outlined.CheckCircle,
+        isImplemented = false
     ),
     CLOCK_TIMER(
         titleRes = R.string.tool_clock_name,
         shortTitleRes = R.string.tool_clock_short,
         subtitleRes = R.string.tool_clock_subtitle,
-        icon = Icons.Outlined.Timer
+        icon = Icons.Outlined.Timer,
+        isImplemented = false
     ),
     SHORTS_BLOCKER(
         titleRes = R.string.tool_blocker_name,
         shortTitleRes = R.string.tool_blocker_short,
         subtitleRes = R.string.tool_blocker_subtitle,
-        icon = Icons.Outlined.Shield
+        icon = Icons.Outlined.Shield,
+        isImplemented = false
     ),
     WATER_REMINDER(
         titleRes = R.string.tool_water_name,
         shortTitleRes = R.string.tool_water_short,
         subtitleRes = R.string.tool_water_subtitle,
-        icon = Icons.Outlined.WaterDrop
+        icon = Icons.Outlined.WaterDrop,
+        isImplemented = false
     )
 }
 
@@ -64,5 +78,5 @@ enum class ToolBadgeTone {
 
 fun defaultPinnedTools(): List<MydailyToolId> = listOf(
     MydailyToolId.INCOME_EXPENSE,
-    MydailyToolId.CLOCK_TIMER
+    MydailyToolId.TASK_MANAGER
 )

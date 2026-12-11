@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -68,8 +69,9 @@ fun PinnedToolShortcutsBar(
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = MydailyDimensions.minTouchTarget)
+                            .alpha(if (tool.isImplemented) 1f else 0.6f)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable { onToolClick(tool) }
+                            .clickable(enabled = tool.isImplemented) { onToolClick(tool) }
                             .testTag("pinned_shortcut_${tool.name.lowercase()}"),
                         shape = RoundedCornerShape(12.dp),
                         color = MydailyTheme.semanticColors.surfaceContainer,

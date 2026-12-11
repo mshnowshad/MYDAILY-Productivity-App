@@ -1,9 +1,11 @@
 package com.example.core.localization
 
+import android.content.Context
 import android.content.res.Configuration
 import android.view.ContextThemeWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
@@ -35,6 +37,11 @@ enum class AppLanguage(
     }
 }
 
+private class LocalizedContextThemeWrapper(
+    base: Context,
+    themeResId: Int
+) : ContextThemeWrapper(base, themeResId)
+
 val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.ENGLISH }
 
 @Composable
@@ -42,19 +49,36 @@ fun ProvideAppLanguage(
     language: AppLanguage,
     content: @Composable () -> Unit
 ) {
-    val baseContext = LocalContext.current
+    val currentContext = LocalContext.current
     val baseConfiguration = LocalConfiguration.current
     val isInspection = LocalInspectionMode.current
 
-    val localizedContext = remember(baseContext, language, isInspection) {
+    val rawBaseContext = remember(currentContext) {
+        var ctx = currentContext
+        while (ctx is LocalizedContextThemeWrapper && ctx.baseContext != null) {
+            ctx = ctx.baseContext
+        }
+        ctx
+    }
+
+    if (!isInspection) {
+        SideEffect {
+            if (Locale.getDefault() != language.locale) {
+                Locale.setDefault(language.locale)
+            }
+        }
+    }
+
+    val localizedContext = remember(rawBaseContext, language, isInspection) {
         if (isInspection) {
-            baseContext
+            rawBaseContext
         } else {
-            val overrideConfig = Configuration(baseContext.resources.configuration).apply {
+            Locale.setDefault(language.locale)
+            val overrideConfig = Configuration(rawBaseContext.resources.configuration).apply {
                 setLocale(language.locale)
                 setLayoutDirection(language.locale)
             }
-            ContextThemeWrapper(baseContext, R.style.Theme_MyApplication).apply {
+            LocalizedContextThemeWrapper(rawBaseContext, R.style.Theme_MyApplication).apply {
                 applyOverrideConfiguration(overrideConfig)
             }
         }
@@ -75,6 +99,14 @@ fun ProvideAppLanguage(
         LocalAppLanguage provides language,
         LocalContext provides localizedContext,
         LocalConfiguration provides localizedConfig,
+        content = content
+    )
+}
+
+@Composable
+fun WithActiveAppLanguage(content: @Composable () -> Unit) {
+    ProvideAppLanguage(
+        language = LocalAppLanguage.current,
         content = content
     )
 }

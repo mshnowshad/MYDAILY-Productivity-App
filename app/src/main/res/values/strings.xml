@@ -10,15 +10,21 @@
     <string name="greeting_morning">Good Morning</string>
     <string name="greeting_afternoon">Good Afternoon</string>
     <string name="greeting_evening">Good Evening</string>
-    <string name="action_customize">Customize</string>
-    <string name="sample_data_badge">Sample UI data for preview</string>
 
     <!-- Money Card -->
     <string name="widget_money_title">Today\'s Money</string>
     <string name="money_current_balance_label">Net Balance</string>
     <string name="money_income_chip_format">All Income: %1$s</string>
     <string name="money_spent_chip_format">All Expense: %1$s</string>
-    <string name="money_due_chip_format">Due / Loan: %1$s</string>
+    <string name="money_due_chip_format">Payable Due: %1$s</string>
+    <string name="money_receivable_chip_format">Receivable Due: %1$s</string>
+
+    <!-- Tasks Card -->
+    <string name="widget_tasks_title">Task Manager</string>
+    <string name="home_tasks_today_chip_format">Today: %1$d</string>
+    <string name="home_tasks_pending_chip_format">Pending: %1$d</string>
+    <string name="home_tasks_empty_message">No pending tasks right now</string>
+    <string name="home_tasks_view_all">View All Tasks</string>
 
     <!-- Habits Card -->
     <string name="widget_habits_title">Daily Habits</string>
@@ -59,11 +65,13 @@
 
     <!-- Tools Screen & Pinned Shortcuts -->
     <string name="tools_screen_title">Tools</string>
-    <string name="tools_screen_subtitle">MYDAILY productivity hub</string>
     <string name="action_pin_tools">Pin Tools</string>
     <string name="tool_money_name">Income &amp; Expense</string>
     <string name="tool_money_short">Money</string>
     <string name="tool_money_subtitle">Daily money &amp; reports</string>
+    <string name="tool_tasks_name">Task Manager</string>
+    <string name="tool_tasks_short">Tasks</string>
+    <string name="tool_tasks_subtitle">Today, tomorrow &amp; upcoming tasks</string>
     <string name="tool_habits_name">Habit Tracker</string>
     <string name="tool_habits_short">Habits</string>
     <string name="tool_habits_subtitle">Streaks &amp; completion history</string>
@@ -76,6 +84,7 @@
     <string name="tool_water_name">Water Reminder</string>
     <string name="tool_water_short">Water</string>
     <string name="tool_water_subtitle">Custom intervals &amp; sleep hours</string>
+    <string name="tool_status_coming_soon">Coming Soon</string>
 
     <string name="pinned_bar_label">Pinned</string>
     <string name="pinned_edit_cd">Customize pinned tools</string>
@@ -89,19 +98,16 @@
 
     <!-- Settings Screen -->
     <string name="settings_screen_title">Settings</string>
-    <string name="settings_screen_subtitle">MYDAILY preferences &amp; privacy</string>
     <string name="settings_section_language">Language</string>
     <string name="settings_language_label">App Language</string>
-    <string name="settings_language_hint">Switch the entire MYDAILY app between English and বাংলা</string>
     <string name="language_english">English</string>
     <string name="language_bangla">বাংলা</string>
 
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_theme_label">App Theme</string>
-    <string name="settings_theme_hint">Choose Light Mode, Dark Mode, or System Default</string>
-    <string name="theme_mode_system">System Default</string>
-    <string name="theme_mode_light">Light Mode</string>
-    <string name="theme_mode_dark">Dark Mode</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
 
     <string name="settings_section_data_management">Data Management</string>
     <string name="settings_export_data_title">Export Data</string>
@@ -147,17 +153,20 @@
     <string name="ie_screen_title">Income &amp; Expense</string>
     <string name="ie_screen_subtitle">Offline money ledger · %1$s</string>
     <string name="ie_back_cd">Go back</string>
-    <string name="ie_net_balance_label">Net Balance</string>
+    <string name="ie_net_balance_label">Account Balance</string>
     <string name="ie_total_income_label">All Income</string>
     <string name="ie_total_expense_label">All Expense</string>
-    <string name="ie_total_due_label">Due / Loan</string>
+    <string name="ie_total_due_label">Payable Due</string>
+    <string name="ie_total_receivable_label">Receivable Due</string>
     <string name="ie_entry_count_format">%1$d transactions</string>
-    <string name="ie_search_placeholder">Search note or category…</string>
+    <string name="ie_search_placeholder">Search note, person or category…</string>
     <string name="ie_clear_search_cd">Clear search</string>
 
     <string name="ie_history_all">All</string>
     <string name="ie_history_income">Income</string>
     <string name="ie_history_expense">Expense</string>
+    <string name="ie_history_borrow">Borrow</string>
+    <string name="ie_history_lend">Lend</string>
 
     <string name="ie_filter_all">All Dates</string>
     <string name="ie_filter_today">Today</string>
@@ -169,11 +178,23 @@
 
     <string name="ie_type_income">Income</string>
     <string name="ie_type_expense">Expense</string>
+    <string name="ie_type_borrow">Borrow</string>
+    <string name="ie_type_lend">Lend</string>
+    <string name="ie_type_repayment">Repayment</string>
+    <string name="ie_type_collection">Collection</string>
     <string name="ie_add_fab_label">Add</string>
     <string name="ie_add_income_title">Add Income</string>
     <string name="ie_add_expense_title">Add Expense</string>
+    <string name="ie_add_borrow_title">Borrow Money</string>
+    <string name="ie_add_lend_title">Lend Money</string>
+    <string name="ie_add_repayment_title">Repay Payable Due</string>
+    <string name="ie_add_collection_title">Collect Receivable Due</string>
     <string name="ie_edit_income_title">Edit Income</string>
     <string name="ie_edit_expense_title">Edit Expense</string>
+    <string name="ie_edit_borrow_title">Edit Borrowed Record</string>
+    <string name="ie_edit_lend_title">Edit Lent Record</string>
+    <string name="ie_edit_repayment_title">Edit Repayment</string>
+    <string name="ie_edit_collection_title">Edit Collection</string>
     <string name="ie_note_label">Note</string>
     <string name="ie_note_placeholder">Enter note in English or বাংলা</string>
     <string name="ie_no_note_fallback">Untitled transaction</string>
@@ -181,39 +202,105 @@
     <string name="ie_amount_placeholder">0.00</string>
     <string name="ie_category_label">Category</string>
     <string name="ie_custom_category_label">Custom category name</string>
-    <string name="ie_custom_category_placeholder">e.g. Tuition, Rent</string>
+    <string name="ie_custom_category_placeholder">e.g. Bonus, Hostel</string>
+    <string name="ie_person_label">Person / Contact</string>
+    <string name="ie_person_placeholder">Enter person name (e.g. Rahim)</string>
+    <string name="ie_unknown_person">Unknown contact</string>
+    <string name="ie_personal_contact">Personal Contact</string>
+    <string name="ie_account_label">Account</string>
+    <string name="ie_account_main">Main Account</string>
     <string name="ie_date_label">Date</string>
     <string name="ie_save_button">Save</string>
     <string name="ie_cancel_button">Cancel</string>
     <string name="ie_edit_cd">Edit transaction</string>
     <string name="ie_delete_cd">Delete transaction</string>
+    <string name="ie_repay_action">Repay</string>
+    <string name="ie_collect_action">Collect</string>
+    <string name="ie_settlements_action">History</string>
+
+    <string name="ie_status_unsettled">Unsettled</string>
+    <string name="ie_status_partial">Partial</string>
+    <string name="ie_status_settled">Fully Settled</string>
+    <string name="ie_remaining_due_format">Remaining: %1$s of %2$s</string>
+    <string name="ie_max_settlement_hint_format">Remaining due: %1$s</string>
+
+    <string name="ie_manage_categories">Manage</string>
+    <string name="ie_cat_mgr_title">Manage Categories</string>
+    <string name="ie_cat_mgr_add">Add Category</string>
+    <string name="ie_cat_mgr_edit">Edit Category</string>
+    <string name="ie_cat_mgr_name_label">Category Name</string>
+    <string name="ie_cat_mgr_icon_label">Icon</string>
+    <string name="ie_cat_mgr_archive">Archive</string>
+    <string name="ie_cat_mgr_unarchive">Restore</string>
+    <string name="ie_cat_mgr_delete">Delete</string>
+    <string name="ie_cat_mgr_reassign_title">Reassign Transactions</string>
+    <string name="ie_cat_mgr_reassign_body">Move existing transactions to another category before deleting.</string>
+    <string name="ie_cat_mgr_archived_badge">Archived</string>
+    <string name="ie_cat_mgr_default_badge">Default</string>
+
+    <string name="ie_settlement_sheet_title_payable">Payable Settlements</string>
+    <string name="ie_settlement_sheet_title_receivable">Receivable Settlements</string>
+    <string name="ie_settlement_empty">No partial settlements recorded yet.</string>
+    <string name="ie_settlement_record_new_repay">Record Repayment</string>
+    <string name="ie_settlement_record_new_collect">Record Collection</string>
 
     <string name="ie_error_invalid_amount">Enter a valid amount greater than 0 (max 2 decimals).</string>
     <string name="ie_error_empty_category">Please choose or enter a category.</string>
+    <string name="ie_error_empty_person">Please enter or select a person/contact.</string>
+    <string name="ie_error_invalid_account">Please choose a valid account.</string>
+    <string name="ie_error_over_settlement">Settlement amount exceeds remaining due (%1$s).</string>
+    <string name="ie_error_amount_below_settled">Amount cannot be smaller than already settled (%1$s).</string>
+    <string name="ie_error_delete_due_with_settlements">Delete existing settlements before deleting this record.</string>
+    <string name="ie_error_category_in_use">This category is used by existing transactions. Archive or reassign it instead.</string>
+    <string name="ie_error_duplicate_category">A category with this name already exists.</string>
+    <string name="ie_error_generic">Could not complete this financial action.</string>
 
     <string name="ie_delete_dialog_title">Delete Transaction?</string>
     <string name="ie_delete_dialog_warning">This action permanently removes this record and cannot be undone.</string>
     <string name="ie_delete_confirm_button">Delete</string>
 
     <string name="ie_empty_title">No transactions yet</string>
-    <string name="ie_empty_body">Tap Add to record your first income or expense.</string>
+    <string name="ie_empty_body">Tap Add to record your first income, expense, borrow, or lend entry.</string>
     <string name="ie_empty_search_title">No matching records</string>
     <string name="ie_empty_search_body">Try changing your search text or filter.</string>
 
-    <!-- Standard Transaction Categories -->
-    <string name="ie_cat_salary">Salary</string>
-    <string name="ie_cat_freelance">Freelance</string>
-    <string name="ie_cat_gift">Gift &amp; Bonus</string>
-    <string name="ie_cat_due">Due</string>
-    <string name="ie_cat_other_income">Other Income</string>
-    <string name="ie_cat_food">Food &amp; Dining</string>
+    <!-- Standard Transaction Categories (6 Income + 6 Expense) -->
+    <string name="ie_cat_tutoring">Tutoring</string>
+    <string name="ie_cat_freelance">Freelancing</string>
+    <string name="ie_cat_salary">Job / Salary</string>
+    <string name="ie_cat_business">Business</string>
+    <string name="ie_cat_gift">Gift</string>
+    <string name="ie_cat_other_income">Others</string>
+
+    <string name="ie_cat_education">Education</string>
+    <string name="ie_cat_food">Food</string>
     <string name="ie_cat_transport">Transport</string>
     <string name="ie_cat_shopping">Shopping</string>
     <string name="ie_cat_bills">Bills &amp; Utilities</string>
+    <string name="ie_cat_other_expense">Others</string>
+
+    <!-- Historical / Legacy Category Fallback -->
     <string name="ie_cat_health">Health</string>
-    <string name="ie_cat_education">Education</string>
-    <string name="ie_cat_other_expense">Other Expense</string>
+    <string name="ie_cat_due">Due</string>
     <string name="ie_cat_custom">Custom</string>
+
+    <!-- Category Icon Accessibility Labels -->
+    <string name="ie_icon_school">Education icon</string>
+    <string name="ie_icon_work">Work icon</string>
+    <string name="ie_icon_account_balance">Salary or bank icon</string>
+    <string name="ie_icon_storefront">Business icon</string>
+    <string name="ie_icon_card_giftcard">Gift icon</string>
+    <string name="ie_icon_payments">Payments icon</string>
+    <string name="ie_icon_restaurant">Food icon</string>
+    <string name="ie_icon_directions_bus">Transport icon</string>
+    <string name="ie_icon_shopping_bag">Shopping icon</string>
+    <string name="ie_icon_receipt_long">Bills icon</string>
+    <string name="ie_icon_category">General category icon</string>
+    <string name="ie_icon_favorite">Health icon</string>
+    <string name="ie_icon_home">Home icon</string>
+    <string name="ie_icon_phone">Phone icon</string>
+    <string name="ie_icon_laptop">Tech icon</string>
+    <string name="ie_icon_fitness">Fitness icon</string>
 
     <!-- Centralized Data Management (Settings) -->
     <string name="dm_export_sheet_title">Export Data</string>
@@ -269,6 +356,78 @@
     <string name="dm_err_missing_category">Missing category</string>
     <string name="dm_err_invalid_date">Invalid transaction date</string>
     <string name="dm_err_duplicate_in_file">Duplicate ID inside file</string>
+    <string name="dm_err_missing_task_title">Missing task title</string>
+    <string name="dm_sample_tasks_label">Sample tasks</string>
+    <string name="dm_task_completed_badge">Completed</string>
+    <string name="dm_task_pending_badge">Pending</string>
+
+    <!-- Task Manager -->
+    <string name="tm_tool_badge_today_format">%1$d due today</string>
+    <string name="tm_tool_badge_clear">All caught up</string>
+    <string name="tm_screen_subtitle">Today, tomorrow &amp; next 7 days</string>
+    <string name="tm_add_fab_label">Add Task</string>
+    <string name="tm_summary_title">Task Overview</string>
+    <string name="tm_completed_pill_format">%1$d done</string>
+    <string name="tm_summary_due_now_label">due today &amp; overdue</string>
+    <string name="tm_tasks_count_format">%1$d tasks</string>
+
+    <string name="tm_bucket_overdue">Overdue</string>
+    <string name="tm_bucket_today">Today</string>
+    <string name="tm_bucket_tomorrow">Tomorrow</string>
+    <string name="tm_bucket_next_7_days">Next 7 Days</string>
+    <string name="tm_bucket_later">Later</string>
+
+    <string name="tm_filter_all">All</string>
+    <string name="tm_filter_today">Today</string>
+    <string name="tm_filter_tomorrow">Tomorrow</string>
+    <string name="tm_filter_next_7_days">Next 7 Days</string>
+    <string name="tm_filter_completed">Completed</string>
+
+    <string name="tm_search_placeholder">Search tasks by title or note…</string>
+    <string name="tm_empty_title">No tasks yet</string>
+    <string name="tm_empty_body">Tap Add Task to plan today, tomorrow, or the next 7 days.</string>
+    <string name="tm_empty_search_title">No matching tasks</string>
+    <string name="tm_empty_search_body">Try another search term or switch the filter.</string>
+    <string name="tm_empty_filter_title">Nothing scheduled here</string>
+    <string name="tm_empty_filter_body">Add a new task or check another time view.</string>
+
+    <string name="tm_due_badge_overdue_format">Overdue · %1$s</string>
+    <string name="tm_due_badge_today_format">Today · %1$s</string>
+    <string name="tm_due_badge_tomorrow_format">Tomorrow · %1$s</string>
+    <string name="tm_mark_complete_cd">Mark task complete</string>
+    <string name="tm_mark_incomplete_cd">Mark task incomplete</string>
+    <string name="tm_quick_move_today">Move to Today</string>
+    <string name="tm_quick_move_tomorrow">Tomorrow</string>
+    <string name="tm_edit_cd">Edit task</string>
+    <string name="tm_delete_cd">Delete task</string>
+
+    <string name="tm_completed_section_format">Completed (%1$d)</string>
+    <string name="tm_clear_completed_action">Clear all</string>
+    <string name="tm_clear_completed_dialog_title">Clear Completed Tasks?</string>
+    <string name="tm_clear_completed_dialog_body">This permanently removes %1$d completed task(s).</string>
+    <string name="tm_clear_completed_confirm">Clear</string>
+
+    <string name="tm_delete_dialog_title">Delete Task?</string>
+    <string name="tm_delete_dialog_warning">This action permanently removes this task and cannot be undone.</string>
+
+    <string name="tm_add_task_title">Add Task</string>
+    <string name="tm_edit_task_title">Edit Task</string>
+    <string name="tm_title_label">Task Title</string>
+    <string name="tm_title_placeholder">e.g. Pay electricity bill</string>
+    <string name="tm_note_label">Note (optional)</string>
+    <string name="tm_note_placeholder">Add details or extra notes…</string>
+    <string name="tm_due_date_label">Due Date</string>
+    <string name="tm_due_preset_today">Today</string>
+    <string name="tm_due_preset_tomorrow">Tomorrow</string>
+    <string name="tm_due_preset_next_7_days">In 7 Days</string>
+    <string name="tm_due_date_button_format">Custom Date: %1$s</string>
+    <string name="tm_priority_label">Priority (optional)</string>
+    <string name="tm_priority_none">None</string>
+    <string name="tm_priority_low">Low</string>
+    <string name="tm_priority_medium">Medium</string>
+    <string name="tm_priority_high">High</string>
+    <string name="tm_error_empty_title">Please enter a task title.</string>
+    <string name="tm_error_generic">Could not save the task. Please try again.</string>
 
     <!-- Preview Interaction Feedback -->
     <string name="preview_click_feedback_format">%1$s screen will be designed next in our review flow.</string>

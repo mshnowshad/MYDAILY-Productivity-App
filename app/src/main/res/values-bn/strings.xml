@@ -10,15 +10,21 @@
     <string name="greeting_morning">শুভ সকাল</string>
     <string name="greeting_afternoon">শুভ অপরাহ্ন</string>
     <string name="greeting_evening">শুভ সন্ধ্যা</string>
-    <string name="action_customize">কাস্টমাইজ</string>
-    <string name="sample_data_badge">প্রিভিউর জন্য নমুনা ইউআই ডেটা</string>
 
     <!-- Money Card -->
     <string name="widget_money_title">আজকের হিসাব</string>
-    <string name="money_current_balance_label">নিট ব্যালেন্স</string>
+    <string name="money_current_balance_label">অ্যাকাউন্ট ব্যালেন্স</string>
     <string name="money_income_chip_format">মোট আয়: %1$s</string>
     <string name="money_spent_chip_format">মোট ব্যয়: %1$s</string>
-    <string name="money_due_chip_format">ঋণ / বকেয়া: %1$s</string>
+    <string name="money_due_chip_format">দেনা বকেয়া: %1$s</string>
+    <string name="money_receivable_chip_format">পাওনা বকেয়া: %1$s</string>
+
+    <!-- Tasks Card -->
+    <string name="widget_tasks_title">টাস্ক ম্যানেজার</string>
+    <string name="home_tasks_today_chip_format">আজ: %1$dটি</string>
+    <string name="home_tasks_pending_chip_format">বাকি: %1$dটি</string>
+    <string name="home_tasks_empty_message">এই মুহূর্তে কোনো বাকি কাজ নেই</string>
+    <string name="home_tasks_view_all">সব কাজ দেখুন</string>
 
     <!-- Habits Card -->
     <string name="widget_habits_title">দৈনন্দিন অভ্যাস</string>
@@ -59,11 +65,13 @@
 
     <!-- Tools Screen & Pinned Shortcuts -->
     <string name="tools_screen_title">টুলস</string>
-    <string name="tools_screen_subtitle">MYDAILY প্রোডাক্টিভিটি হাব</string>
     <string name="action_pin_tools">টুল পিন করুন</string>
     <string name="tool_money_name">আয় ও ব্যয়</string>
     <string name="tool_money_short">হিসাব</string>
     <string name="tool_money_subtitle">দৈনন্দিন হিসাব ও রিপোর্ট</string>
+    <string name="tool_tasks_name">টাস্ক ম্যানেজার</string>
+    <string name="tool_tasks_short">কাজ</string>
+    <string name="tool_tasks_subtitle">আজ, আগামীকাল ও আসন্ন কাজ</string>
     <string name="tool_habits_name">অভ্যাস ট্র্যাকার</string>
     <string name="tool_habits_short">অভ্যাস</string>
     <string name="tool_habits_subtitle">স্ট্রিক ও অভ্যাসের ইতিহাস</string>
@@ -76,6 +84,7 @@
     <string name="tool_water_name">পানি রিমাইন্ডার</string>
     <string name="tool_water_short">পানি</string>
     <string name="tool_water_subtitle">কাস্টম বিরতি ও ঘুমের সময়</string>
+    <string name="tool_status_coming_soon">শীঘ্রই আসছে</string>
 
     <string name="pinned_bar_label">পিন করা</string>
     <string name="pinned_edit_cd">পিন করা টুলস পরিবর্তন করুন</string>
@@ -89,16 +98,13 @@
 
     <!-- Settings Screen -->
     <string name="settings_screen_title">সেটিংস</string>
-    <string name="settings_screen_subtitle">MYDAILY পছন্দসমূহ ও গোপনীয়তা</string>
     <string name="settings_section_language">ভাষা / Language</string>
     <string name="settings_language_label">অ্যাপের ভাষা</string>
-    <string name="settings_language_hint">পুরো MYDAILY অ্যাপ ইংরেজি ও বাংলায় পরিবর্তন করুন</string>
     <string name="language_english">English</string>
     <string name="language_bangla">বাংলা</string>
 
     <string name="settings_section_appearance">চেহারা ও থিম</string>
     <string name="settings_theme_label">অ্যাপ থিম</string>
-    <string name="settings_theme_hint">লাইট মোড, ডার্ক মোড বা সিস্টেম ডিফল্ট বেছে নিন</string>
     <string name="theme_mode_system">সিস্টেম ডিফল্ট</string>
     <string name="theme_mode_light">লাইট মোড</string>
     <string name="theme_mode_dark">ডার্ক মোড</string>
@@ -147,17 +153,20 @@
     <string name="ie_screen_title">আয় ও ব্যয়</string>
     <string name="ie_screen_subtitle">অফলাইন হিসাব খাতা · %1$s</string>
     <string name="ie_back_cd">ফিরে যান</string>
-    <string name="ie_net_balance_label">নিট ব্যালেন্স</string>
+    <string name="ie_net_balance_label">অ্যাকাউন্ট ব্যালেন্স</string>
     <string name="ie_total_income_label">মোট আয়</string>
     <string name="ie_total_expense_label">মোট ব্যয়</string>
-    <string name="ie_total_due_label">ঋণ / বকেয়া</string>
+    <string name="ie_total_due_label">দেনা বকেয়া</string>
+    <string name="ie_total_receivable_label">পাওনা বকেয়া</string>
     <string name="ie_entry_count_format">%1$dটি হিসাব</string>
-    <string name="ie_search_placeholder">নোট বা ক্যাটাগরি দিয়ে খুঁজুন…</string>
+    <string name="ie_search_placeholder">নোট, ব্যক্তি বা ক্যাটাগরি দিয়ে খুঁজুন…</string>
     <string name="ie_clear_search_cd">সার্চ মুছুন</string>
 
-    <string name="ie_history_all">সব হিসাব</string>
+    <string name="ie_history_all">সব</string>
     <string name="ie_history_income">আয়</string>
     <string name="ie_history_expense">ব্যয়</string>
+    <string name="ie_history_borrow">ধার নেওয়া</string>
+    <string name="ie_history_lend">ধার দেওয়া</string>
 
     <string name="ie_filter_all">সব তারিখ</string>
     <string name="ie_filter_today">আজ</string>
@@ -169,51 +178,129 @@
 
     <string name="ie_type_income">আয়</string>
     <string name="ie_type_expense">ব্যয়</string>
+    <string name="ie_type_borrow">ধার নেওয়া</string>
+    <string name="ie_type_lend">ধার দেওয়া</string>
+    <string name="ie_type_repayment">পরিশোধ</string>
+    <string name="ie_type_collection">আদায়</string>
     <string name="ie_add_fab_label">যোগ করুন</string>
     <string name="ie_add_income_title">নতুন আয় যোগ করুন</string>
     <string name="ie_add_expense_title">নতুন ব্যয় যোগ করুন</string>
+    <string name="ie_add_borrow_title">টাকা ধার নিন (দেনা)</string>
+    <string name="ie_add_lend_title">টাকা ধার দিন (পাওনা)</string>
+    <string name="ie_add_repayment_title">দেনা পরিশোধ করুন</string>
+    <string name="ie_add_collection_title">পাওনা আদায় করুন</string>
     <string name="ie_edit_income_title">আয় সম্পাদনা করুন</string>
     <string name="ie_edit_expense_title">ব্যয় সম্পাদনা করুন</string>
+    <string name="ie_edit_borrow_title">ধার নেওয়ার হিসাব সম্পাদনা</string>
+    <string name="ie_edit_lend_title">ধার দেওয়ার হিসাব সম্পাদনা</string>
+    <string name="ie_edit_repayment_title">পরিশোধ সম্পাদনা করুন</string>
+    <string name="ie_edit_collection_title">আদায় সম্পাদনা করুন</string>
     <string name="ie_note_label">নোট</string>
     <string name="ie_note_placeholder">বাংলা বা ইংরেজিতে নোট লিখুন</string>
     <string name="ie_no_note_fallback">শিরোনামহীন লেনদেন</string>
     <string name="ie_amount_label">পরিমাণ (%1$s)</string>
-    <string name="ie_amount_placeholder">0.00</string>
+    <string name="ie_amount_placeholder">০.০০</string>
     <string name="ie_category_label">ক্যাটাগরি</string>
     <string name="ie_custom_category_label">কাস্টম ক্যাটাগরির নাম</string>
-    <string name="ie_custom_category_placeholder">যেমন: টিউশন, বাসা ভাড়া</string>
+    <string name="ie_custom_category_placeholder">যেমন: বোনাস, হোস্টেল</string>
+    <string name="ie_person_label">ব্যক্তি / পরিচিতি</string>
+    <string name="ie_person_placeholder">ব্যক্তির নাম লিখুন (যেমন: রহিম)</string>
+    <string name="ie_unknown_person">অজানা ব্যক্তি</string>
+    <string name="ie_personal_contact">ব্যক্তিগত পরিচিতি</string>
+    <string name="ie_account_label">অ্যাকাউন্ট</string>
+    <string name="ie_account_main">মূল অ্যাকাউন্ট</string>
     <string name="ie_date_label">তারিখ</string>
     <string name="ie_save_button">সংরক্ষণ করুন</string>
     <string name="ie_cancel_button">বাতিল</string>
     <string name="ie_edit_cd">হিসাব সম্পাদনা করুন</string>
     <string name="ie_delete_cd">হিসাব মুছুন</string>
+    <string name="ie_repay_action">পরিশোধ</string>
+    <string name="ie_collect_action">আদায়</string>
+    <string name="ie_settlements_action">ইতিহাস</string>
+
+    <string name="ie_status_unsettled">অপরিশোধিত</string>
+    <string name="ie_status_partial">আংশিক</string>
+    <string name="ie_status_settled">সম্পূর্ণ নিষ্পত্তি</string>
+    <string name="ie_remaining_due_format">বাকি: %1$s / %2$s</string>
+    <string name="ie_max_settlement_hint_format">বাকি বকেয়া: %1$s</string>
+
+    <string name="ie_manage_categories">পরিচালনা</string>
+    <string name="ie_cat_mgr_title">ক্যাটাগরি পরিচালনা</string>
+    <string name="ie_cat_mgr_add">ক্যাটাগরি যোগ করুন</string>
+    <string name="ie_cat_mgr_edit">ক্যাটাগরি সম্পাদনা</string>
+    <string name="ie_cat_mgr_name_label">ক্যাটাগরির নাম</string>
+    <string name="ie_cat_mgr_icon_label">আইকন</string>
+    <string name="ie_cat_mgr_archive">আর্কাইভ করুন</string>
+    <string name="ie_cat_mgr_unarchive">পুনরুদ্ধার করুন</string>
+    <string name="ie_cat_mgr_delete">মুছুন</string>
+    <string name="ie_cat_mgr_reassign_title">লেনদেন স্থানান্তর করুন</string>
+    <string name="ie_cat_mgr_reassign_body">মুছে ফেলার আগে বিদ্যমান লেনদেনগুলো অন্য ক্যাটাগরিতে সরিয়ে নিন।</string>
+    <string name="ie_cat_mgr_archived_badge">আর্কাইভ করা</string>
+    <string name="ie_cat_mgr_default_badge">ডিফল্ট</string>
+
+    <string name="ie_settlement_sheet_title_payable">দেনা পরিশোধের ইতিহাস</string>
+    <string name="ie_settlement_sheet_title_receivable">পাওনা আদায়ের ইতিহাস</string>
+    <string name="ie_settlement_empty">এখনো কোনো আংশিক নিষ্পত্তি হয়নি।</string>
+    <string name="ie_settlement_record_new_repay">নতুন পরিশোধ যোগ করুন</string>
+    <string name="ie_settlement_record_new_collect">নতুন আদায় যোগ করুন</string>
 
     <string name="ie_error_invalid_amount">০-এর বেশি সঠিক পরিমাণ লিখুন (সর্বোচ্চ ২ দশমিক)।</string>
     <string name="ie_error_empty_category">অনুগ্রহ করে একটি ক্যাটাগরি বেছে নিন বা লিখুন।</string>
+    <string name="ie_error_empty_person">অনুগ্রহ করে ব্যক্তির নাম লিখুন বা বেছে নিন।</string>
+    <string name="ie_error_invalid_account">অনুগ্রহ করে সঠিক অ্যাকাউন্ট বেছে নিন।</string>
+    <string name="ie_error_over_settlement">পরিমাণ বাকি বকেয়ার (%1$s) চেয়ে বেশি হতে পারবে না।</string>
+    <string name="ie_error_amount_below_settled">মূল পরিমাণ ইতিমধ্যে পরিশোধিত/আদায়কৃত (%1$s)-এর চেয়ে কম হতে পারবে না।</string>
+    <string name="ie_error_delete_due_with_settlements">এই হিসাবটি মুছে ফেলার আগে এর পরিশোধ/আদায়গুলো মুছুন।</string>
+    <string name="ie_error_category_in_use">এই ক্যাটাগরি লেনদেনে ব্যবহৃত হয়েছে। আর্কাইভ করুন বা লেনদেন স্থানান্তর করুন।</string>
+    <string name="ie_error_duplicate_category">এই নামে একটি ক্যাটাগরি ইতিমধ্যে আছে।</string>
+    <string name="ie_error_generic">এই আর্থিক কাজটি সম্পন্ন করা যায়নি।</string>
 
     <string name="ie_delete_dialog_title">হিসাবটি মুছে ফেলবেন?</string>
     <string name="ie_delete_dialog_warning">এই কাজটি করলে হিসাবটি স্থায়ীভাবে মুছে যাবে এবং আর ফেরত আনা যাবে না।</string>
     <string name="ie_delete_confirm_button">মুছে ফেলুন</string>
 
     <string name="ie_empty_title">এখনো কোনো হিসাব নেই</string>
-    <string name="ie_empty_body">প্রথম আয় বা ব্যয় যোগ করতে যোগ করুন বোতামে ট্যাপ করুন।</string>
+    <string name="ie_empty_body">প্রথম আয়, ব্যয়, ধার নেওয়া বা ধার দেওয়া যোগ করতে যোগ করুন বোতামে ট্যাপ করুন।</string>
     <string name="ie_empty_search_title">কোনো মিল পাওয়া যায়নি</string>
     <string name="ie_empty_search_body">অন্য শব্দ লিখে খুঁজুন বা ফিল্টার পরিবর্তন করুন।</string>
 
-    <!-- Standard Transaction Categories -->
-    <string name="ie_cat_salary">বেতন</string>
-    <string name="ie_cat_freelance">ফ্রিল্যান্স</string>
-    <string name="ie_cat_gift">উপহার ও বোনাস</string>
-    <string name="ie_cat_due">ঋণ</string>
-    <string name="ie_cat_other_income">অন্যান্য আয়</string>
+    <!-- Standard Transaction Categories (6 Income + 6 Expense) -->
+    <string name="ie_cat_tutoring">টিউশনি</string>
+    <string name="ie_cat_freelance">ফ্রিল্যান্সিং</string>
+    <string name="ie_cat_salary">চাকরি ও বেতন</string>
+    <string name="ie_cat_business">ব্যবসা</string>
+    <string name="ie_cat_gift">উপহার</string>
+    <string name="ie_cat_other_income">অন্যান্য</string>
+
+    <string name="ie_cat_education">পড়াশোনা</string>
     <string name="ie_cat_food">খাবার</string>
     <string name="ie_cat_transport">যাতায়াত</string>
     <string name="ie_cat_shopping">কেনাকাটা</string>
     <string name="ie_cat_bills">বিল ও ইউটিলিটি</string>
+    <string name="ie_cat_other_expense">অন্যান্য</string>
+
+    <!-- Historical / Legacy Category Fallback -->
     <string name="ie_cat_health">স্বাস্থ্য</string>
-    <string name="ie_cat_education">পড়াশোনা</string>
-    <string name="ie_cat_other_expense">অন্যান্য ব্যয়</string>
+    <string name="ie_cat_due">ঋণ</string>
     <string name="ie_cat_custom">কাস্টম</string>
+
+    <!-- Category Icon Accessibility Labels -->
+    <string name="ie_icon_school">শিক্ষা আইকন</string>
+    <string name="ie_icon_work">কাজ আইকন</string>
+    <string name="ie_icon_account_balance">বেতন বা ব্যাংক আইকন</string>
+    <string name="ie_icon_storefront">ব্যবসা আইকন</string>
+    <string name="ie_icon_card_giftcard">উপহার আইকন</string>
+    <string name="ie_icon_payments">পেমেন্ট আইকন</string>
+    <string name="ie_icon_restaurant">খাবার আইকন</string>
+    <string name="ie_icon_directions_bus">যাতায়াত আইকন</string>
+    <string name="ie_icon_shopping_bag">কেনাকাটা আইকন</string>
+    <string name="ie_icon_receipt_long">বিল আইকন</string>
+    <string name="ie_icon_category">সাধারণ ক্যাটাগরি আইকন</string>
+    <string name="ie_icon_favorite">স্বাস্থ্য আইকন</string>
+    <string name="ie_icon_home">বাসা আইকন</string>
+    <string name="ie_icon_phone">ফোন আইকন</string>
+    <string name="ie_icon_laptop">প্রযুক্তি আইকন</string>
+    <string name="ie_icon_fitness">ফিটনেস আইকন</string>
 
     <!-- Centralized Data Management (Settings) -->
     <string name="dm_export_sheet_title">ডেটা এক্সপোর্ট করুন</string>
@@ -269,6 +356,78 @@
     <string name="dm_err_missing_category">ক্যাটাগরি নেই</string>
     <string name="dm_err_invalid_date">অবৈধ তারিখ</string>
     <string name="dm_err_duplicate_in_file">ফাইলের ভেতরে একই আইডি পুনরায় রয়েছে</string>
+    <string name="dm_err_missing_task_title">কাজের শিরোনাম নেই</string>
+    <string name="dm_sample_tasks_label">নমুনা কাজ</string>
+    <string name="dm_task_completed_badge">সম্পন্ন</string>
+    <string name="dm_task_pending_badge">বাকি</string>
+
+    <!-- Task Manager -->
+    <string name="tm_tool_badge_today_format">আজ %1$dটি কাজ</string>
+    <string name="tm_tool_badge_clear">সব কাজ শেষ</string>
+    <string name="tm_screen_subtitle">আজ, আগামীকাল ও পরবর্তী ৭ দিন</string>
+    <string name="tm_add_fab_label">কাজ যোগ করুন</string>
+    <string name="tm_summary_title">কাজের সারসংক্ষেপ</string>
+    <string name="tm_completed_pill_format">%1$dটি সম্পন্ন</string>
+    <string name="tm_summary_due_now_label">আজ ও বকেয়া কাজ</string>
+    <string name="tm_tasks_count_format">%1$dটি কাজ</string>
+
+    <string name="tm_bucket_overdue">মেয়াদোত্তীর্ণ</string>
+    <string name="tm_bucket_today">আজকের কাজ</string>
+    <string name="tm_bucket_tomorrow">আগামীকালের কাজ</string>
+    <string name="tm_bucket_next_7_days">পরবর্তী ৭ দিনের কাজ</string>
+    <string name="tm_bucket_later">পরবর্তী সময়</string>
+
+    <string name="tm_filter_all">সব</string>
+    <string name="tm_filter_today">আজ</string>
+    <string name="tm_filter_tomorrow">আগামীকাল</string>
+    <string name="tm_filter_next_7_days">পরবর্তী ৭ দিন</string>
+    <string name="tm_filter_completed">সম্পন্ন</string>
+
+    <string name="tm_search_placeholder">শিরোনাম বা নোট দিয়ে কাজ খুঁজুন…</string>
+    <string name="tm_empty_title">এখনো কোনো কাজ নেই</string>
+    <string name="tm_empty_body">আজ, আগামীকাল বা পরবর্তী ৭ দিনের কাজ যোগ করতে কাজ যোগ করুন বোতামে ট্যাপ করুন।</string>
+    <string name="tm_empty_search_title">কোনো মিল পাওয়া যায়নি</string>
+    <string name="tm_empty_search_body">অন্য শব্দ লিখে খুঁজুন বা ফিল্টার পরিবর্তন করুন।</string>
+    <string name="tm_empty_filter_title">এখানে কোনো কাজ নেই</string>
+    <string name="tm_empty_filter_body">নতুন কাজ যোগ করুন অথবা অন্য সময় বিভাগ দেখুন।</string>
+
+    <string name="tm_due_badge_overdue_format">মেয়াদোত্তীর্ণ · %1$s</string>
+    <string name="tm_due_badge_today_format">আজ · %1$s</string>
+    <string name="tm_due_badge_tomorrow_format">আগামীকাল · %1$s</string>
+    <string name="tm_mark_complete_cd">কাজ সম্পন্ন চিহ্নিত করুন</string>
+    <string name="tm_mark_incomplete_cd">কাজ অসম্পূর্ণ চিহ্নিত করুন</string>
+    <string name="tm_quick_move_today">আজকে নিন</string>
+    <string name="tm_quick_move_tomorrow">আগামীকাল</string>
+    <string name="tm_edit_cd">কাজ সম্পাদনা করুন</string>
+    <string name="tm_delete_cd">কাজ মুছুন</string>
+
+    <string name="tm_completed_section_format">সম্পন্ন কাজ (%1$d)</string>
+    <string name="tm_clear_completed_action">সব মুছুন</string>
+    <string name="tm_clear_completed_dialog_title">সম্পন্ন কাজগুলো মুছবেন?</string>
+    <string name="tm_clear_completed_dialog_body">এতে %1$dটি সম্পন্ন কাজ স্থায়ীভাবে মুছে যাবে।</string>
+    <string name="tm_clear_completed_confirm">মুছে ফেলুন</string>
+
+    <string name="tm_delete_dialog_title">কাজটি মুছে ফেলবেন?</string>
+    <string name="tm_delete_dialog_warning">এই কাজটি স্থায়ীভাবে মুছে যাবে এবং আর ফেরত আনা যাবে না।</string>
+
+    <string name="tm_add_task_title">নতুন কাজ যোগ করুন</string>
+    <string name="tm_edit_task_title">কাজ সম্পাদনা করুন</string>
+    <string name="tm_title_label">কাজের শিরোনাম</string>
+    <string name="tm_title_placeholder">যেমন: বিদ্যুৎ বিল পরিশোধ</string>
+    <string name="tm_note_label">নোট (ঐচ্ছিক)</string>
+    <string name="tm_note_placeholder">বিস্তারিত বা অতিরিক্ত তথ্য লিখুন…</string>
+    <string name="tm_due_date_label">নির্ধারিত তারিখ</string>
+    <string name="tm_due_preset_today">আজ</string>
+    <string name="tm_due_preset_tomorrow">আগামীকাল</string>
+    <string name="tm_due_preset_next_7_days">৭ দিন পর</string>
+    <string name="tm_due_date_button_format">কাস্টম তারিখ: %1$s</string>
+    <string name="tm_priority_label">অগ্রাধিকার (ঐচ্ছিক)</string>
+    <string name="tm_priority_none">সাধারণ</string>
+    <string name="tm_priority_low">কম</string>
+    <string name="tm_priority_medium">মাঝারি</string>
+    <string name="tm_priority_high">জরুরি</string>
+    <string name="tm_error_empty_title">অনুগ্রহ করে কাজের শিরোনাম লিখুন।</string>
+    <string name="tm_error_generic">কাজটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
 
     <!-- Preview Interaction Feedback -->
     <string name="preview_click_feedback_format">%1$s স্ক্রিন পরবর্তী রিভিউ ধাপে ডিজাইন করা হবে।</string>

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +22,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -52,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,8 +65,13 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.core.currency.CurrencyFormatter
 import com.example.core.currency.LocalAppCurrency
+import com.example.core.data.database.DatabaseMigrations
+import com.example.core.data.repositories.defaultCategoryUiItems
 import com.example.core.localization.LocalAppLanguage
-import com.example.screens.tools.income_expense.TransactionCategoryPreset
+import com.example.core.localization.WithActiveAppLanguage
+import com.example.screens.tools.income_expense.AccountUiItem
+import com.example.screens.tools.income_expense.CategoryUiItem
+import com.example.screens.tools.income_expense.PersonUiItem
 import com.example.screens.tools.income_expense.TransactionType
 import com.example.screens.tools.income_expense.TransactionUiItem
 import com.example.theme.MydailyDimensions
@@ -84,8 +94,15 @@ fun TransactionFormSheet(
         categoryKey: String,
         customCategoryName: String?,
         note: String,
-        transactionDateMillis: Long
-    ) -> Unit
+        transactionDateMillis: Long,
+        accountId: String,
+        personId: String?,
+        personName: String?
+    ) -> Unit,
+    categories: List<CategoryUiItem> = emptyList(),
+    persons: List<PersonUiItem> = emptyList(),
+    accounts: List<AccountUiItem> = emptyList(),
+    onOpenCategoryManager: ((TransactionType) -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -94,18 +111,24 @@ fun TransactionFormSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface
     ) {
-        TransactionFormContent(
-            editingItem = editingItem,
-            initialType = initialType,
-            onDismiss = onDismiss,
-            onSubmit = onSubmit,
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = MydailySpacing.xl)
-                .padding(bottom = MydailySpacing.xl)
-                .navigationBarsPadding()
-        )
+        WithActiveAppLanguage {
+            TransactionFormContent(
+                editingItem = editingItem,
+                initialType = initialType,
+                onDismiss = onDismiss,
+                onSubmit = onSubmit,
+                categories = categories,
+                persons = persons,
+                accounts = accounts,
+                onOpenCategoryManager = onOpenCategoryManager,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = MydailySpacing.xl)
+                    .padding(bottom = MydailySpacing.xl)
+                    .navigationBarsPadding()
+            )
+        }
     }
 }
 
@@ -121,16 +144,31 @@ fun TransactionFormContent(
         categoryKey: String,
         customCategoryName: String?,
         note: String,
-        transactionDateMillis: Long
+        transactionDateMillis: Long,
+        accountId: String,
+        personId: String?,
+        personName: String?
     ) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    categories: List<CategoryUiItem> = emptyList(),
+    persons: List<PersonUiItem> = emptyList(),
+    accounts: List<AccountUiItem> = emptyList(),
+    onOpenCategoryManager: ((TransactionType) -> Unit)? = null
 ) {
+    val context = LocalContext.current
     val language = LocalAppLanguage.current
     val currency = LocalAppCurrency.current
     val semantic = MydailyTheme.semanticColors
 
-    var selectedType by remember(editingItem, initialType) {
-        mutableStateOf(editingItem?.type ?: initialType)
+    val allCategories = remember(categories) {
+        if (categories.isEmpty()) defaultCategoryUiItems() else categories
+    }
+    val effectiveInitialType = remember(editingItem, initialType) {
+        editingItem?.type ?: if (initialType.isSettlement) TransactionType.EXPENSE else initialType
+    }
+
+    var selectedType by remember(editingItem, effectiveInitialType) {
+        mutableStateOf(effectiveInitialType)
     }
     var noteText by remember(editingItem) {
         mutableStateOf(editingItem?.note ?: "")
@@ -138,21 +176,52 @@ fun TransactionFormContent(
     var amountText by remember(editingItem) {
         mutableStateOf(editingItem?.let { CurrencyFormatter.paisaToInputText(it.amountPaisa) } ?: "")
     }
-    val initialIsCustom = editingItem?.customCategoryName?.isNotBlank() == true ||
-        (editingItem != null && TransactionCategoryPreset.findByKey(editingItem.categoryKey) == null)
-    var selectedCategoryKey by remember(editingItem, initialType) {
+
+    val activeCategoriesForType = remember(allCategories, selectedType) {
+        allCategories.filter { it.type == selectedType && !it.isArchived }
+    }
+    val initialCatExists = editingItem != null &&
+        editingItem.type.requiresCategory &&
+        allCategories.any { it.id.equals(editingItem.categoryKey, ignoreCase = true) && it.type == editingItem.type }
+
+    var selectedCategoryKey by remember(editingItem, effectiveInitialType) {
         mutableStateOf(
             when {
-                editingItem == null -> TransactionCategoryPreset.forType(initialType).first().key
-                initialIsCustom -> CUSTOM_CATEGORY_KEY
-                else -> editingItem.categoryKey
+                editingItem == null -> allCategories.firstOrNull {
+                    it.type == effectiveInitialType && !it.isArchived
+                }?.id.orEmpty()
+                !editingItem.type.requiresCategory -> ""
+                initialCatExists -> editingItem.categoryKey
+                editingItem.customCategoryName?.isNotBlank() == true -> CUSTOM_CATEGORY_KEY
+                else -> editingItem.categoryKey.ifBlank { CUSTOM_CATEGORY_KEY }
             }
         )
     }
     var customCategoryText by remember(editingItem) {
         mutableStateOf(
-            editingItem?.customCategoryName
-                ?: if (initialIsCustom) editingItem?.categoryKey.orEmpty() else ""
+            if (editingItem != null && !initialCatExists && editingItem.type.requiresCategory) {
+                editingItem.customCategoryName ?: editingItem.categoryKey
+            } else {
+                ""
+            }
+        )
+    }
+
+    var selectedPersonId by remember(editingItem) {
+        mutableStateOf(editingItem?.personId)
+    }
+    var personNameText by remember(editingItem, persons, context) {
+        mutableStateOf(
+            editingItem?.personId?.let { pid ->
+                persons.firstOrNull { it.id == pid }?.resolveName(context)
+            }.orEmpty()
+        )
+    }
+    var selectedAccountId by remember(editingItem, accounts) {
+        mutableStateOf(
+            editingItem?.accountId
+                ?: accounts.firstOrNull { it.isDefault && !it.isArchived }?.id
+                ?: DatabaseMigrations.DEFAULT_ACCOUNT_ID
         )
     }
     var selectedDateMillis by remember(editingItem) {
@@ -161,11 +230,9 @@ fun TransactionFormContent(
 
     var amountError by remember { mutableStateOf(false) }
     var categoryError by remember { mutableStateOf(false) }
+    var personError by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
 
-    val availablePresets = remember(selectedType) {
-        TransactionCategoryPreset.forType(selectedType)
-    }
     val formattedDate = remember(selectedDateMillis, language) {
         SimpleDateFormat("dd MMM yyyy", language.locale).format(Date(selectedDateMillis))
     }
@@ -173,9 +240,17 @@ fun TransactionFormContent(
     val titleRes = when {
         editingItem == null && selectedType == TransactionType.INCOME -> R.string.ie_add_income_title
         editingItem == null && selectedType == TransactionType.EXPENSE -> R.string.ie_add_expense_title
+        editingItem == null && selectedType == TransactionType.BORROW -> R.string.ie_add_borrow_title
+        editingItem == null && selectedType == TransactionType.LEND -> R.string.ie_add_lend_title
         selectedType == TransactionType.INCOME -> R.string.ie_edit_income_title
-        else -> R.string.ie_edit_expense_title
+        selectedType == TransactionType.EXPENSE -> R.string.ie_edit_expense_title
+        selectedType == TransactionType.BORROW -> R.string.ie_edit_borrow_title
+        selectedType == TransactionType.LEND -> R.string.ie_edit_lend_title
+        selectedType == TransactionType.PAYABLE_REPAYMENT -> R.string.ie_edit_repayment_title
+        else -> R.string.ie_edit_collection_title
     }
+
+    val isLockedTypeEdit = editingItem != null && (editingItem.type.isDueOrigin || editingItem.type.isSettlement)
 
     Column(modifier = modifier) {
         Text(
@@ -186,47 +261,85 @@ fun TransactionFormContent(
 
         Spacer(modifier = Modifier.height(MydailySpacing.md))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(MydailySpacing.sm)
-        ) {
-            TypeToggleChip(
-                label = stringResource(R.string.ie_type_expense),
-                icon = Icons.Outlined.ArrowUpward,
-                selected = selectedType == TransactionType.EXPENSE,
-                selectedContainer = semantic.expenseContainer,
-                selectedContent = semantic.expense,
-                onClick = {
-                    if (selectedType != TransactionType.EXPENSE) {
-                        selectedType = TransactionType.EXPENSE
-                        if (selectedCategoryKey != CUSTOM_CATEGORY_KEY) {
-                            selectedCategoryKey = TransactionCategoryPreset.forType(TransactionType.EXPENSE).first().key
+        if (!isLockedTypeEdit) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MydailySpacing.sm)
+            ) {
+                TypeToggleChip(
+                    label = stringResource(R.string.ie_type_expense),
+                    icon = Icons.Outlined.ArrowUpward,
+                    selected = selectedType == TransactionType.EXPENSE,
+                    selectedContainer = semantic.expenseContainer,
+                    selectedContent = semantic.expense,
+                    onClick = {
+                        if (selectedType != TransactionType.EXPENSE) {
+                            selectedType = TransactionType.EXPENSE
+                            selectedCategoryKey = allCategories.firstOrNull {
+                                it.type == TransactionType.EXPENSE && !it.isArchived
+                            }?.id.orEmpty()
+                            categoryError = false
                         }
-                    }
-                },
-                testTag = "ie_type_expense_chip",
-                modifier = Modifier.weight(1f)
-            )
-            TypeToggleChip(
-                label = stringResource(R.string.ie_type_income),
-                icon = Icons.Outlined.ArrowDownward,
-                selected = selectedType == TransactionType.INCOME,
-                selectedContainer = semantic.successContainer,
-                selectedContent = semantic.success,
-                onClick = {
-                    if (selectedType != TransactionType.INCOME) {
-                        selectedType = TransactionType.INCOME
-                        if (selectedCategoryKey != CUSTOM_CATEGORY_KEY) {
-                            selectedCategoryKey = TransactionCategoryPreset.forType(TransactionType.INCOME).first().key
+                    },
+                    testTag = "ie_type_expense_chip",
+                    modifier = Modifier.weight(1f)
+                )
+                TypeToggleChip(
+                    label = stringResource(R.string.ie_type_income),
+                    icon = Icons.Outlined.ArrowDownward,
+                    selected = selectedType == TransactionType.INCOME,
+                    selectedContainer = semantic.successContainer,
+                    selectedContent = semantic.success,
+                    onClick = {
+                        if (selectedType != TransactionType.INCOME) {
+                            selectedType = TransactionType.INCOME
+                            selectedCategoryKey = allCategories.firstOrNull {
+                                it.type == TransactionType.INCOME && !it.isArchived
+                            }?.id.orEmpty()
+                            categoryError = false
                         }
-                    }
-                },
-                testTag = "ie_type_income_chip",
-                modifier = Modifier.weight(1f)
-            )
-        }
+                    },
+                    testTag = "ie_type_income_chip",
+                    modifier = Modifier.weight(1f)
+                )
+            }
 
-        Spacer(modifier = Modifier.height(MydailySpacing.lg))
+            Spacer(modifier = Modifier.height(MydailySpacing.sm))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MydailySpacing.sm)
+            ) {
+                TypeToggleChip(
+                    label = stringResource(R.string.ie_type_borrow),
+                    icon = Icons.Outlined.AccountBalanceWallet,
+                    selected = selectedType == TransactionType.BORROW,
+                    selectedContainer = semantic.warningContainer,
+                    selectedContent = semantic.warning,
+                    onClick = {
+                        selectedType = TransactionType.BORROW
+                        categoryError = false
+                    },
+                    testTag = "ie_type_borrow_chip",
+                    modifier = Modifier.weight(1f)
+                )
+                TypeToggleChip(
+                    label = stringResource(R.string.ie_type_lend),
+                    icon = Icons.Outlined.AccountBalanceWallet,
+                    selected = selectedType == TransactionType.LEND,
+                    selectedContainer = MaterialTheme.colorScheme.primaryContainer,
+                    selectedContent = MaterialTheme.colorScheme.primary,
+                    onClick = {
+                        selectedType = TransactionType.LEND
+                        categoryError = false
+                    },
+                    testTag = "ie_type_lend_chip",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(MydailySpacing.lg))
+        }
 
         // 1. Note (MUST appear above Amount)
         OutlinedTextField(
@@ -272,30 +385,78 @@ fun TransactionFormContent(
 
         Spacer(modifier = Modifier.height(MydailySpacing.md))
 
-        // 3. Category
-        Text(
-            text = stringResource(R.string.ie_category_label),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(MydailySpacing.sm))
+        // 3. Category (for Income & Expense) OR Person (for Borrow & Lend)
+        if (selectedType.requiresCategory) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.ie_category_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (onOpenCategoryManager != null) {
+                    TextButton(
+                        onClick = { onOpenCategoryManager(selectedType) },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.testTag("ie_manage_categories_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.ie_manage_categories),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(MydailySpacing.xs))
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(MydailySpacing.sm),
-            verticalArrangement = Arrangement.spacedBy(MydailySpacing.xs)
-        ) {
-            availablePresets.forEach { preset ->
-                val isSelected = selectedCategoryKey == preset.key
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(MydailySpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(MydailySpacing.xs)
+            ) {
+                activeCategoriesForType.forEach { cat ->
+                    val isSelected = selectedCategoryKey.equals(cat.id, ignoreCase = true)
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = {
+                            selectedCategoryKey = cat.id
+                            categoryError = false
+                        },
+                        label = { Text(cat.resolveName(context)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = cat.resolveIcon(),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.primary
+                        ),
+                        modifier = Modifier.testTag("ie_cat_chip_${cat.id}")
+                    )
+                }
+
                 FilterChip(
-                    selected = isSelected,
+                    selected = selectedCategoryKey == CUSTOM_CATEGORY_KEY,
                     onClick = {
-                        selectedCategoryKey = preset.key
+                        selectedCategoryKey = CUSTOM_CATEGORY_KEY
                         categoryError = false
                     },
-                    label = { Text(stringResource(preset.labelRes)) },
+                    label = { Text(stringResource(R.string.ie_cat_custom)) },
                     leadingIcon = {
                         Icon(
-                            imageVector = preset.icon,
+                            imageVector = Icons.Outlined.Category,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
@@ -305,53 +466,105 @@ fun TransactionFormContent(
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         selectedLeadingIconColor = MaterialTheme.colorScheme.primary
                     ),
-                    modifier = Modifier.testTag("ie_cat_chip_${preset.key}")
+                    modifier = Modifier.testTag("ie_cat_chip_custom")
                 )
             }
 
-            FilterChip(
-                selected = selectedCategoryKey == CUSTOM_CATEGORY_KEY,
-                onClick = {
-                    selectedCategoryKey = CUSTOM_CATEGORY_KEY
-                    categoryError = false
+            if (selectedCategoryKey == CUSTOM_CATEGORY_KEY) {
+                Spacer(modifier = Modifier.height(MydailySpacing.sm))
+                OutlinedTextField(
+                    value = customCategoryText,
+                    onValueChange = {
+                        customCategoryText = it
+                        categoryError = false
+                    },
+                    label = { Text(stringResource(R.string.ie_custom_category_label)) },
+                    placeholder = { Text(stringResource(R.string.ie_custom_category_placeholder)) },
+                    isError = categoryError,
+                    supportingText = if (categoryError) {
+                        { Text(stringResource(R.string.ie_error_empty_category)) }
+                    } else null,
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("ie_custom_category_input")
+                )
+            }
+        } else if (selectedType.isDueOrigin) {
+            OutlinedTextField(
+                value = personNameText,
+                onValueChange = {
+                    personNameText = it
+                    selectedPersonId = persons.firstOrNull { p ->
+                        p.name.equals(it.trim(), ignoreCase = true) ||
+                            p.resolveName(context).equals(it.trim(), ignoreCase = true)
+                    }?.id
+                    personError = false
                 },
-                label = { Text(stringResource(R.string.ie_cat_custom)) },
+                label = { Text(stringResource(R.string.ie_person_label)) },
+                placeholder = { Text(stringResource(R.string.ie_person_placeholder)) },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Outlined.Category,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
+                        imageVector = Icons.Outlined.PersonOutline,
+                        contentDescription = null
                     )
                 },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedLeadingIconColor = MaterialTheme.colorScheme.primary
-                ),
-                modifier = Modifier.testTag("ie_cat_chip_custom")
-            )
-        }
-
-        if (selectedCategoryKey == CUSTOM_CATEGORY_KEY) {
-            Spacer(modifier = Modifier.height(MydailySpacing.sm))
-            OutlinedTextField(
-                value = customCategoryText,
-                onValueChange = {
-                    customCategoryText = it
-                    categoryError = false
-                },
-                label = { Text(stringResource(R.string.ie_custom_category_label)) },
-                placeholder = { Text(stringResource(R.string.ie_custom_category_placeholder)) },
-                isError = categoryError,
-                supportingText = if (categoryError) {
-                    { Text(stringResource(R.string.ie_error_empty_category)) }
+                isError = personError,
+                supportingText = if (personError) {
+                    { Text(stringResource(R.string.ie_error_empty_person)) }
                 } else null,
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("ie_custom_category_input")
+                    .testTag("ie_person_input")
             )
+
+            val activePersons = persons.filter { !it.isArchived }
+            if (activePersons.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(MydailySpacing.xs))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(MydailySpacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(MydailySpacing.xs)
+                ) {
+                    activePersons.take(6).forEach { person ->
+                        val resolvedPersonLabel = person.resolveName(context)
+                        FilterChip(
+                            selected = selectedPersonId == person.id,
+                            onClick = {
+                                selectedPersonId = person.id
+                                personNameText = resolvedPersonLabel
+                                personError = false
+                            },
+                            label = { Text(resolvedPersonLabel) }
+                        )
+                    }
+                }
+            }
+        }
+
+        val activeAccounts = accounts.filter { !it.isArchived }
+        if (activeAccounts.size > 1) {
+            Spacer(modifier = Modifier.height(MydailySpacing.sm))
+            Text(
+                text = stringResource(R.string.ie_account_label),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(MydailySpacing.xs))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(MydailySpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(MydailySpacing.xs)
+            ) {
+                activeAccounts.forEach { acc ->
+                    FilterChip(
+                        selected = selectedAccountId == acc.id,
+                        onClick = { selectedAccountId = acc.id },
+                        label = { Text(acc.resolveName(context)) }
+                    )
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(MydailySpacing.md))
@@ -400,23 +613,38 @@ fun TransactionFormContent(
                 onClick = {
                     val parsedPaisa = CurrencyFormatter.parseToPaisa(amountText)
                     val trimmedCustom = customCategoryText.trim()
-                    val isCustom = selectedCategoryKey == CUSTOM_CATEGORY_KEY
-                    val validCategory = !isCustom || trimmedCustom.isNotEmpty()
+                    val isCustom = selectedType.requiresCategory && selectedCategoryKey == CUSTOM_CATEGORY_KEY
+                    val validCategory = when {
+                        !selectedType.requiresCategory -> true
+                        isCustom -> trimmedCustom.isNotEmpty()
+                        else -> selectedCategoryKey.isNotBlank()
+                    }
+                    val trimmedPerson = personNameText.trim()
+                    val validPerson = !selectedType.isDueOrigin ||
+                        !selectedPersonId.isNullOrBlank() ||
+                        trimmedPerson.isNotEmpty()
 
-                    if (parsedPaisa == null) {
-                        amountError = true
-                    }
-                    if (!validCategory) {
-                        categoryError = true
-                    }
-                    if (parsedPaisa != null && validCategory) {
+                    if (parsedPaisa == null) amountError = true
+                    if (!validCategory) categoryError = true
+                    if (!validPerson) personError = true
+
+                    if (parsedPaisa != null && validCategory && validPerson) {
+                        val finalKey = when {
+                            !selectedType.requiresCategory -> ""
+                            isCustom -> trimmedCustom
+                            else -> selectedCategoryKey
+                        }
+                        val finalCustom = if (isCustom) trimmedCustom else null
                         onSubmit(
                             selectedType,
                             parsedPaisa,
-                            if (isCustom) trimmedCustom else selectedCategoryKey,
-                            if (isCustom) trimmedCustom else null,
+                            finalKey,
+                            finalCustom,
                             noteText.trim(),
-                            selectedDateMillis
+                            selectedDateMillis,
+                            selectedAccountId,
+                            selectedPersonId,
+                            trimmedPerson.ifEmpty { null }
                         )
                     }
                 },
@@ -436,22 +664,28 @@ fun TransactionFormContent(
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { selectedDateMillis = it }
-                        showDatePicker = false
+                WithActiveAppLanguage {
+                    TextButton(
+                        onClick = {
+                            datePickerState.selectedDateMillis?.let { selectedDateMillis = it }
+                            showDatePicker = false
+                        }
+                    ) {
+                        Text(stringResource(R.string.customize_done))
                     }
-                ) {
-                    Text(stringResource(R.string.customize_done))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(R.string.ie_cancel_button))
+                WithActiveAppLanguage {
+                    TextButton(onClick = { showDatePicker = false }) {
+                        Text(stringResource(R.string.ie_cancel_button))
+                    }
                 }
             }
         ) {
-            DatePicker(state = datePickerState)
+            WithActiveAppLanguage {
+                DatePicker(state = datePickerState)
+            }
         }
     }
 }

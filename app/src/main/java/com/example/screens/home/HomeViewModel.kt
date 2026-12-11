@@ -8,6 +8,11 @@ import com.example.core.currency.CurrencyFormatter
 import com.example.core.data.preferences.UserPreferencesRepository
 import com.example.core.data.repositories.TransactionDataSource
 import com.example.screens.tools.income_expense.TransactionFilterEngine
+import com.example.screens.tools.task_manager.TaskDateBucket
+import com.example.screens.tools.task_manager.TaskDateBucketer
+import com.example.screens.tools.task_manager.TaskPriority
+import com.example.screens.tools.task_manager.TaskUiItem
+import com.example.screens.tools.task_manager.data.TaskDataSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,13 +25,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.TimeZone
 
 class HomeViewModel(
     transactionRepository: TransactionDataSource? = null,
     currencyFlow: Flow<AppCurrency> = flowOf(AppCurrency.BDT),
     private val preferencesRepository: UserPreferencesRepository? = null,
-    initialWidgetConfigs: List<DashboardWidgetConfig> = defaultWidgetConfigs()
+    initialWidgetConfigs: List<DashboardWidgetConfig> = defaultWidgetConfigs(),
+    taskRepository: TaskDataSource? = null,
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val timeZoneProvider: () -> TimeZone = { TimeZone.getDefault() }
 ) : ViewModel() {
+
+    private val taskRefreshTick = MutableStateFlow(0L)
 
     private var pendingConfigWrites = 0
 
@@ -39,6 +50,7 @@ class HomeViewModel(
                 allIncomeFormatted = CurrencyFormatter.formatPaisa(0L),
                 allExpenseFormatted = CurrencyFormatter.formatPaisa(0L),
                 allDueFormatted = CurrencyFormatter.formatPaisa(0L),
+                allReceivableFormatted = CurrencyFormatter.formatPaisa(0L),
                 widgetConfigs = initialWidgetConfigs
             )
         }
@@ -65,6 +77,9 @@ class HomeViewModel(
         }
 
         if (transactionRepository != null) {
+            viewModelScope.launch {
+                transactionRepository.ensureDefaultsSeeded()
+            }
             val effectiveCurrencyFlow = preferencesRepository?.preferencesFlow
                 ?.map { it.currency }
                 ?.distinctUntilChanged()
@@ -72,15 +87,23 @@ class HomeViewModel(
 
             combine(
                 transactionRepository.observeAll(),
+                transactionRepository.observeAccounts(),
+                transactionRepository.observeReceivables(),
+                transactionRepository.observePayables(),
                 effectiveCurrencyFlow
-            ) { transactions, currency ->
-                transactions to currency
-            }.onEach { (transactions, currency) ->
-                val summary = TransactionFilterEngine.calculateSummary(transactions)
+            ) { transactions, accounts, receivables, payables, currency ->
+                val summary = TransactionFilterEngine.calculateSummary(
+                    transactions = transactions,
+                    accounts = accounts,
+                    receivables = receivables,
+                    payables = payables
+                )
+                summary to currency
+            }.onEach { (summary, currency) ->
                 _uiState.update { state ->
                     state.copy(
                         currentBalanceFormatted = CurrencyFormatter.formatPaisa(
-                            summary.netBalancePaisa,
+                            summary.accountBalancePaisa,
                             currency = currency
                         ),
                         allIncomeFormatted = CurrencyFormatter.formatPaisa(
@@ -92,13 +115,60 @@ class HomeViewModel(
                             currency = currency
                         ),
                         allDueFormatted = CurrencyFormatter.formatPaisa(
-                            summary.totalDuePaisa,
+                            summary.totalPayableDuePaisa,
+                            currency = currency
+                        ),
+                        allReceivableFormatted = CurrencyFormatter.formatPaisa(
+                            summary.totalReceivableDuePaisa,
                             currency = currency
                         )
                     )
                 }
             }.launchIn(viewModelScope)
         }
+
+        if (taskRepository != null) {
+            combine(
+                taskRepository.observeAllTasks(),
+                taskRefreshTick
+            ) { tasks, _ ->
+                val now = clock()
+                val tz = timeZoneProvider()
+                val incomplete = tasks.filter { !it.isCompleted }
+                val todayCount = incomplete.count { task ->
+                    TaskDateBucketer.classifyBucket(task.dueDateMillis, now, tz) == TaskDateBucket.TODAY
+                }
+                val sortedPending = incomplete.sortedWith(
+                    compareBy<TaskUiItem> { TaskDateBucketer.startOfDayMillis(it.dueDateMillis, tz) }
+                        .thenByDescending { taskPriorityWeight(it.priority) }
+                        .thenByDescending { it.createdAt }
+                )
+                Triple(
+                    todayCount,
+                    incomplete.size,
+                    sortedPending.take(3).map { it.title }
+                )
+            }.onEach { (todayCount, pendingCount, pendingTitles) ->
+                _uiState.update { state ->
+                    state.copy(
+                        tasksTodayCount = todayCount,
+                        tasksPendingCount = pendingCount,
+                        pendingTaskTitles = pendingTitles
+                    )
+                }
+            }.launchIn(viewModelScope)
+        }
+    }
+
+    fun refreshTaskSummary() {
+        taskRefreshTick.update { it + 1 }
+    }
+
+    private fun taskPriorityWeight(priority: TaskPriority?): Int = when (priority) {
+        TaskPriority.HIGH -> 3
+        TaskPriority.MEDIUM -> 2
+        TaskPriority.LOW -> 1
+        null -> 0
     }
 
     fun toggleHabitCompletion(habitId: String) {
@@ -198,7 +268,8 @@ class HomeViewModel(
             transactionRepository: TransactionDataSource,
             currencyFlow: Flow<AppCurrency> = flowOf(AppCurrency.BDT),
             preferencesRepository: UserPreferencesRepository? = null,
-            initialWidgetConfigs: List<DashboardWidgetConfig> = defaultWidgetConfigs()
+            initialWidgetConfigs: List<DashboardWidgetConfig> = defaultWidgetConfigs(),
+            taskRepository: TaskDataSource? = null
         ): ViewModelProvider.Factory {
             return object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -207,7 +278,8 @@ class HomeViewModel(
                         transactionRepository = transactionRepository,
                         currencyFlow = currencyFlow,
                         preferencesRepository = preferencesRepository,
-                        initialWidgetConfigs = initialWidgetConfigs
+                        initialWidgetConfigs = initialWidgetConfigs,
+                        taskRepository = taskRepository
                     ) as T
                 }
             }

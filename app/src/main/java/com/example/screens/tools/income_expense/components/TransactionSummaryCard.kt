@@ -46,7 +46,8 @@ fun TransactionSummaryCard(
     totalDuePaisa: Long,
     netBalancePaisa: Long,
     entryCount: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    totalReceivableDuePaisa: Long = 0L
 ) {
     val semantic = MydailyTheme.semanticColors
     val currency = LocalAppCurrency.current
@@ -152,44 +153,30 @@ fun TransactionSummaryCard(
 
             Spacer(modifier = Modifier.height(MydailySpacing.sm))
 
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("ie_total_due_tile"),
-                shape = RoundedCornerShape(14.dp),
-                color = semantic.warningContainer
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MydailySpacing.md)
             ) {
-                Row(
+                SummaryStatTile(
+                    label = stringResource(R.string.ie_total_due_label),
+                    amountText = CurrencyFormatter.formatPaisa(totalDuePaisa, currency = currency),
+                    icon = Icons.Outlined.AccountBalanceWallet,
+                    containerColor = semantic.warningContainer,
+                    contentColor = semantic.warning,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Outlined.AccountBalanceWallet,
-                            contentDescription = null,
-                            tint = semantic.warning,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.ie_total_due_label),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = semantic.warning,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Text(
-                        text = CurrencyFormatter.formatPaisa(totalDuePaisa, currency = currency),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = semantic.warning,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                        .weight(1f)
+                        .testTag("ie_total_due_tile")
+                )
+                SummaryStatTile(
+                    label = stringResource(R.string.ie_total_receivable_label),
+                    amountText = CurrencyFormatter.formatPaisa(totalReceivableDuePaisa, currency = currency),
+                    icon = Icons.Outlined.AccountBalanceWallet,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("ie_total_receivable_tile")
+                )
             }
         }
     }

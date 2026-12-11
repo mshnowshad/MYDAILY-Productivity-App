@@ -39,13 +39,18 @@ import com.example.screens.home.defaultWidgetConfigs
 import com.example.screens.settings.AppThemeMode
 import com.example.screens.settings.DataManagementViewModel
 import com.example.screens.settings.SettingsScreen
+import androidx.compose.ui.res.stringResource
 import com.example.screens.tools.MydailyToolId
+import com.example.screens.tools.ToolBadgeTone
 import com.example.screens.tools.ToolsScreen
 import com.example.screens.tools.components.PinToolsBottomSheet
 import com.example.screens.tools.defaultPinnedTools
 import com.example.screens.tools.income_expense.IncomeExpenseScreen
 import com.example.screens.tools.income_expense.IncomeExpenseViewModel
 import com.example.screens.tools.sampleToolCards
+import com.example.screens.tools.task_manager.TaskManagerScreen
+import com.example.screens.tools.task_manager.TaskManagerViewModel
+import com.example.screens.tools.task_manager.data.TaskRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -64,8 +69,14 @@ fun AppNavigation(
 ) {
     val context = LocalContext.current
     val appContext = remember(context) { context.applicationContext }
-    val transactionRepository = remember(appContext) {
-        TransactionRepository(AppDatabase.getInstance(appContext).transactionDao())
+    val database = remember(appContext) {
+        AppDatabase.getInstance(appContext)
+    }
+    val transactionRepository = remember(database) {
+        TransactionRepository.fromDatabase(database)
+    }
+    val taskRepository = remember(database) {
+        TaskRepository.fromDatabase(database)
     }
     val effectivePreferencesRepository = remember(appContext, preferencesRepository) {
         preferencesRepository ?: UserPreferencesRepository(appContext)
@@ -80,22 +91,32 @@ fun AppNavigation(
             transactionRepository = transactionRepository,
             currencyFlow = currencyFlow,
             preferencesRepository = effectivePreferencesRepository,
-            initialWidgetConfigs = widgetConfigs
+            initialWidgetConfigs = widgetConfigs,
+            taskRepository = taskRepository
         )
     )
     val incomeExpenseViewModel: IncomeExpenseViewModel = viewModel(
         factory = IncomeExpenseViewModel.factory(transactionRepository)
     )
+    val taskManagerViewModel: TaskManagerViewModel = viewModel(
+        factory = TaskManagerViewModel.factory(taskRepository)
+    )
     val dataManagementViewModel: DataManagementViewModel = viewModel(
-        factory = DataManagementViewModel.factory(transactionRepository)
+        factory = DataManagementViewModel.factory(
+            repository = transactionRepository,
+            taskRepository = taskRepository,
+            database = database
+        )
     )
 
     var selectedTab by rememberSaveable { mutableStateOf(MydailyTab.HOME) }
     var isIncomeExpenseOpen by rememberSaveable { mutableStateOf(false) }
+    var isTaskManagerOpen by rememberSaveable { mutableStateOf(false) }
     var isPinSheetOpen by rememberSaveable { mutableStateOf(false) }
 
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val incomeExpenseUiState by incomeExpenseViewModel.uiState.collectAsStateWithLifecycle()
+    val taskManagerUiState by taskManagerViewModel.uiState.collectAsStateWithLifecycle()
     val dataManagementUiState by dataManagementViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -118,7 +139,7 @@ fun AppNavigation(
             onSelectDateFilter = incomeExpenseViewModel::setDateFilter,
             onSelectCustomDateRange = incomeExpenseViewModel::setCustomDateRange,
             onSelectCategoryFilter = incomeExpenseViewModel::setCategoryFilter,
-            onAddTransaction = { type, amountPaisa, categoryKey, customName, note, dateMillis ->
+            onAddTransaction = { type, amountPaisa, categoryKey, customName, note, dateMillis, accountId, personId, personName ->
                 incomeExpenseViewModel.addTransaction(
                     type = type,
                     amountPaisa = amountPaisa,
@@ -126,12 +147,57 @@ fun AppNavigation(
                     customCategoryName = customName,
                     note = note,
                     transactionDateMillis = dateMillis,
-                    currency = selectedCurrency
+                    currency = selectedCurrency,
+                    accountId = accountId,
+                    personId = personId,
+                    personName = personName
                 )
             },
             onUpdateTransaction = incomeExpenseViewModel::updateTransaction,
             onDeleteTransaction = incomeExpenseViewModel::deleteTransaction,
-            onBackClick = { isIncomeExpenseOpen = false }
+            onBackClick = { isIncomeExpenseOpen = false },
+            onRecordSettlement = { dueId, settlementType, amountPaisa, accountId, dateMillis, note ->
+                incomeExpenseViewModel.recordSettlement(
+                    dueRecordId = dueId,
+                    settlementType = settlementType,
+                    amountPaisa = amountPaisa,
+                    accountId = accountId,
+                    settlementDateMillis = dateMillis,
+                    note = note,
+                    currency = selectedCurrency
+                )
+            },
+            onEditSettlement = incomeExpenseViewModel::editSettlement,
+            onDeleteSettlement = incomeExpenseViewModel::deleteSettlement,
+            onAddCategory = incomeExpenseViewModel::addCustomCategory,
+            onUpdateCategory = incomeExpenseViewModel::updateCustomCategory,
+            onToggleCategoryArchive = incomeExpenseViewModel::setCategoryArchived,
+            onDeleteOrReassignCategory = incomeExpenseViewModel::deleteOrReassignCategory,
+            getCategoryUsageCount = incomeExpenseViewModel::getCategoryUsageCount,
+            onConsumeFeedback = incomeExpenseViewModel::consumeFeedback
+        )
+        return
+    }
+
+    if (isTaskManagerOpen) {
+        BackHandler {
+            isTaskManagerOpen = false
+        }
+        TaskManagerScreen(
+            uiState = taskManagerUiState,
+            onSelectFilter = taskManagerViewModel::setFilter,
+            onSearchQueryChange = taskManagerViewModel::setSearchQuery,
+            onToggleShowCompletedInAll = taskManagerViewModel::toggleShowCompletedInAll,
+            onRefreshBuckets = taskManagerViewModel::refreshDateBuckets,
+            onAddTask = taskManagerViewModel::addTask,
+            onUpdateTask = taskManagerViewModel::updateTask,
+            onToggleCompleted = taskManagerViewModel::toggleCompleted,
+            onRescheduleToday = taskManagerViewModel::rescheduleToToday,
+            onRescheduleTomorrow = taskManagerViewModel::rescheduleToTomorrow,
+            onDeleteTask = taskManagerViewModel::deleteTask,
+            onClearCompletedTasks = taskManagerViewModel::clearCompletedTasks,
+            onConsumeError = taskManagerViewModel::consumeError,
+            onBackClick = { isTaskManagerOpen = false }
         )
         return
     }
@@ -153,13 +219,10 @@ fun AppNavigation(
                     PinnedToolShortcutsBar(
                         pinnedTools = pinnedTools,
                         onToolClick = { tool ->
-                            if (tool == MydailyToolId.INCOME_EXPENSE) {
-                                isIncomeExpenseOpen = true
-                            } else {
-                                val title = context.getString(tool.titleRes)
-                                showFeedback(
-                                    context.getString(R.string.preview_click_feedback_format, title)
-                                )
+                            when (tool) {
+                                MydailyToolId.INCOME_EXPENSE -> isIncomeExpenseOpen = true
+                                MydailyToolId.TASK_MANAGER -> isTaskManagerOpen = true
+                                else -> Unit
                             }
                         },
                         onEditPinsClick = { isPinSheetOpen = true }
@@ -185,51 +248,51 @@ fun AppNavigation(
                     onMoveWidgetDown = homeViewModel::moveWidgetDown,
                     onResetWidgetDefaults = homeViewModel::resetWidgetDefaults,
                     onWidgetNavigate = { widgetId ->
-                        if (widgetId == DashboardWidgetId.MONEY) {
-                            isIncomeExpenseOpen = true
-                        } else {
-                            val titleRes = when (widgetId) {
-                                DashboardWidgetId.MONEY -> R.string.widget_money_title
-                                DashboardWidgetId.HABITS -> R.string.widget_habits_title
-                                DashboardWidgetId.CLOCK_TIMER -> R.string.widget_clock_title
-                                DashboardWidgetId.WATER_REMINDER -> R.string.widget_water_title
-                                DashboardWidgetId.SHORTS_BLOCKER -> R.string.widget_blocker_title
-                            }
-                            showFeedback(
-                                context.getString(
-                                    R.string.preview_click_feedback_format,
-                                    context.getString(titleRes)
-                                )
-                            )
+                        when (widgetId) {
+                            DashboardWidgetId.MONEY -> isIncomeExpenseOpen = true
+                            DashboardWidgetId.TASKS -> isTaskManagerOpen = true
+                            else -> Unit
                         }
                     },
-                    onQuickFocusClick = {
-                        showFeedback(context.getString(R.string.preview_focus_shortcut_feedback))
-                    },
+                    onQuickFocusClick = {},
+                    onRefreshTaskSummary = homeViewModel::refreshTaskSummary,
                     modifier = Modifier.padding(innerPadding)
                 )
             }
 
             MydailyTab.TOOLS -> {
-                val toolCards = remember(homeUiState.currentBalanceFormatted) {
+                val activeTaskCount = taskManagerUiState.counts.activeTodayAndOverdueCount
+                val taskBadgeText = if (activeTaskCount > 0) {
+                    stringResource(R.string.tm_tool_badge_today_format, activeTaskCount)
+                } else {
+                    stringResource(R.string.tm_tool_badge_clear)
+                }
+                val taskBadgeTone = if (activeTaskCount > 0) {
+                    ToolBadgeTone.PRIMARY
+                } else {
+                    ToolBadgeTone.SUCCESS
+                }
+                val toolCards = remember(homeUiState.currentBalanceFormatted, taskBadgeText, taskBadgeTone) {
                     sampleToolCards().map { card ->
-                        if (card.id == MydailyToolId.INCOME_EXPENSE) {
-                            card.copy(statusText = homeUiState.currentBalanceFormatted)
-                        } else {
-                            card
+                        when (card.id) {
+                            MydailyToolId.INCOME_EXPENSE -> card.copy(
+                                statusText = homeUiState.currentBalanceFormatted
+                            )
+                            MydailyToolId.TASK_MANAGER -> card.copy(
+                                statusText = taskBadgeText,
+                                badgeTone = taskBadgeTone
+                            )
+                            else -> card
                         }
                     }
                 }
                 ToolsScreen(
                     toolCards = toolCards,
                     onToolClick = { tool ->
-                        if (tool == MydailyToolId.INCOME_EXPENSE) {
-                            isIncomeExpenseOpen = true
-                        } else {
-                            val title = context.getString(tool.titleRes)
-                            showFeedback(
-                                context.getString(R.string.preview_click_feedback_format, title)
-                            )
+                        when (tool) {
+                            MydailyToolId.INCOME_EXPENSE -> isIncomeExpenseOpen = true
+                            MydailyToolId.TASK_MANAGER -> isTaskManagerOpen = true
+                            else -> Unit
                         }
                     },
                     onOpenPinSheet = { isPinSheetOpen = true },
@@ -287,7 +350,7 @@ fun AppNavigation(
             onTogglePin = { tool ->
                 val updated = if (tool in pinnedTools) {
                     pinnedTools - tool
-                } else if (pinnedTools.size < UserPreferencesRepository.MAX_PINNED_TOOLS) {
+                } else if (tool.isImplemented && pinnedTools.size < UserPreferencesRepository.MAX_PINNED_TOOLS) {
                     pinnedTools + tool
                 } else {
                     pinnedTools

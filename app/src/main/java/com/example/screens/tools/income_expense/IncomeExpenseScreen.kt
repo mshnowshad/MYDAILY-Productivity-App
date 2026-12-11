@@ -1,5 +1,6 @@
 package com.example.screens.tools.income_expense
 
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -38,9 +39,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,9 +58,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.core.currency.AppCurrency
+import com.example.core.currency.CurrencyFormatter
 import com.example.core.currency.LocalAppCurrency
+import com.example.core.data.database.DatabaseMigrations
 import com.example.core.localization.LocalAppLanguage
+import com.example.screens.tools.income_expense.components.CategoryManagerSheet
 import com.example.screens.tools.income_expense.components.CustomDateRangeDialog
+import com.example.screens.tools.income_expense.components.SettlementFormDialog
+import com.example.screens.tools.income_expense.components.SettlementHistorySheet
 import com.example.screens.tools.income_expense.components.TransactionDeleteDialog
 import com.example.screens.tools.income_expense.components.TransactionFormSheet
 import com.example.screens.tools.income_expense.components.TransactionListItem
@@ -65,7 +75,6 @@ import com.example.theme.MydailyDimensions
 import com.example.theme.MydailySpacing
 import com.example.theme.MydailyTheme
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 
 @Composable
@@ -76,53 +85,139 @@ fun IncomeExpenseScreen(
     onSelectDateFilter: (DateFilterOption) -> Unit,
     onSelectCustomDateRange: (Long, Long) -> Unit,
     onSelectCategoryFilter: (String?) -> Unit,
-    onAddTransaction: (TransactionType, Long, String, String?, String, Long) -> Unit,
-    onUpdateTransaction: (TransactionUiItem, TransactionType, Long, String, String?, String, Long) -> Unit,
+    onAddTransaction: (
+        type: TransactionType,
+        amountPaisa: Long,
+        categoryKey: String,
+        customCategoryName: String?,
+        note: String,
+        transactionDateMillis: Long,
+        accountId: String,
+        personId: String?,
+        personName: String?
+    ) -> Unit,
+    onUpdateTransaction: (
+        original: TransactionUiItem,
+        type: TransactionType,
+        amountPaisa: Long,
+        categoryKey: String,
+        customCategoryName: String?,
+        note: String,
+        transactionDateMillis: Long,
+        accountId: String,
+        personId: String?,
+        personName: String?
+    ) -> Unit,
     onDeleteTransaction: (TransactionUiItem) -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRecordSettlement: (
+        dueRecordId: String,
+        settlementType: TransactionType,
+        amountPaisa: Long,
+        accountId: String,
+        settlementDateMillis: Long,
+        note: String
+    ) -> Unit = { _, _, _, _, _, _ -> },
+    onEditSettlement: (
+        settlementId: String,
+        amountPaisa: Long,
+        accountId: String,
+        settlementDateMillis: Long,
+        note: String
+    ) -> Unit = { _, _, _, _, _ -> },
+    onDeleteSettlement: (String) -> Unit = {},
+    onAddCategory: (String, TransactionType, String) -> Unit = { _, _, _ -> },
+    onUpdateCategory: (String, String, String) -> Unit = { _, _, _ -> },
+    onToggleCategoryArchive: (String, Boolean) -> Unit = { _, _ -> },
+    onDeleteOrReassignCategory: (String, String?) -> Unit = { _, _ -> },
+    getCategoryUsageCount: suspend (String) -> Int = { 0 },
+    onConsumeFeedback: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val language = LocalAppLanguage.current
     val currency = LocalAppCurrency.current
     val semantic = MydailyTheme.semanticColors
+    val snackbarHostState = remember { SnackbarHostState() }
 
     var isFormOpen by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<TransactionUiItem?>(null) }
     var deletingItem by remember { mutableStateOf<TransactionUiItem?>(null) }
     var showCustomRangeDialog by remember { mutableStateOf(false) }
 
-    val dateAndCategoryFiltered = remember(uiState, language) {
+    var categoryManagerInitialType by remember { mutableStateOf<TransactionType?>(null) }
+    var activeSettlementDueTx by remember { mutableStateOf<TransactionUiItem?>(null) }
+    var activeHistoryDueTx by remember { mutableStateOf<TransactionUiItem?>(null) }
+    var editingSettlement by remember { mutableStateOf<SettlementUiItem?>(null) }
+
+    LaunchedEffect(uiState.feedbackError) {
+        val err = uiState.feedbackError ?: return@LaunchedEffect
+        val message = resolveFinancialErrorMessage(context, err, currency)
+        snackbarHostState.currentSnackbarData?.dismiss()
+        snackbarHostState.showSnackbar(message)
+        onConsumeFeedback()
+    }
+
+    val payablesById = remember(uiState.payables) {
+        uiState.payables.associateBy { it.id }
+    }
+    val receivablesById = remember(uiState.receivables) {
+        uiState.receivables.associateBy { it.id }
+    }
+    val personsById = remember(uiState.persons) {
+        uiState.persons.associateBy { it.id }
+    }
+
+    val dateAndCategoryFiltered = remember(uiState, language, context) {
         TransactionFilterEngine.filter(
             uiState = uiState,
             applyHistoryType = false,
-            categoryLabelResolver = { it.resolveCategoryLabel(context) }
+            categoryLabelResolver = { it.resolveCategoryLabel(context, uiState.categories, uiState.persons) },
+            personNameResolver = { it.personId?.let { pid -> personsById[pid]?.resolveName(context) }.orEmpty() }
         )
     }
-    val visibleTransactions = remember(uiState, language) {
+    val visibleTransactions = remember(uiState, language, context) {
         TransactionFilterEngine.filter(
             uiState = uiState,
             applyHistoryType = true,
-            categoryLabelResolver = { it.resolveCategoryLabel(context) }
+            categoryLabelResolver = { it.resolveCategoryLabel(context, uiState.categories, uiState.persons) },
+            personNameResolver = { it.personId?.let { pid -> personsById[pid]?.resolveName(context) }.orEmpty() }
         )
     }
 
-    val summary = remember(dateAndCategoryFiltered) {
-        TransactionFilterEngine.calculateSummary(dateAndCategoryFiltered)
+    val isUnfiltered = uiState.selectedDateFilter == DateFilterOption.ALL &&
+        uiState.selectedCategoryFilter == null &&
+        uiState.searchQuery.isBlank()
+
+    val summary = remember(dateAndCategoryFiltered, uiState.accounts, uiState.receivables, uiState.payables, isUnfiltered) {
+        if (isUnfiltered) {
+            TransactionFilterEngine.calculateSummary(
+                transactions = uiState.transactions,
+                accounts = uiState.accounts,
+                receivables = uiState.receivables,
+                payables = uiState.payables
+            )
+        } else {
+            val filteredIds = dateAndCategoryFiltered.mapTo(HashSet()) { it.id }
+            TransactionFilterEngine.calculateSummary(
+                transactions = dateAndCategoryFiltered,
+                accounts = uiState.accounts,
+                receivables = uiState.receivables.filter { it.originTransactionId in filteredIds },
+                payables = uiState.payables.filter { it.originTransactionId in filteredIds }
+            )
+        }
     }
-    val totalIncomePaisa = summary.totalIncomePaisa
-    val totalExpensePaisa = summary.totalExpensePaisa
-    val totalDuePaisa = summary.totalDuePaisa
-    val netBalancePaisa = summary.netBalancePaisa
 
     val availableCategoryFilters = remember(uiState.transactions, uiState.selectedHistoryFilter) {
         uiState.transactions
-            .filter {
-                when (uiState.selectedHistoryFilter) {
-                    TransactionHistoryFilter.ALL -> true
-                    TransactionHistoryFilter.INCOME -> it.type == TransactionType.INCOME
-                    TransactionHistoryFilter.EXPENSE -> it.type == TransactionType.EXPENSE
-                }
+            .filter { item ->
+                item.type.requiresCategory && item.categoryKey.isNotBlank() &&
+                    when (uiState.selectedHistoryFilter) {
+                        TransactionHistoryFilter.ALL -> true
+                        TransactionHistoryFilter.INCOME -> item.type == TransactionType.INCOME
+                        TransactionHistoryFilter.EXPENSE -> item.type == TransactionType.EXPENSE
+                        TransactionHistoryFilter.BORROW, TransactionHistoryFilter.LEND -> false
+                    }
             }
             .map { it.categoryKey }
             .distinct()
@@ -130,6 +225,8 @@ fun IncomeExpenseScreen(
 
     val defaultNewType = when (uiState.selectedHistoryFilter) {
         TransactionHistoryFilter.INCOME -> TransactionType.INCOME
+        TransactionHistoryFilter.BORROW -> TransactionType.BORROW
+        TransactionHistoryFilter.LEND -> TransactionType.LEND
         else -> TransactionType.EXPENSE
     }
 
@@ -137,6 +234,7 @@ fun IncomeExpenseScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
@@ -195,17 +293,20 @@ fun IncomeExpenseScreen(
 
                 item(key = "summary") {
                     TransactionSummaryCard(
-                        totalIncomePaisa = totalIncomePaisa,
-                        totalExpensePaisa = totalExpensePaisa,
-                        totalDuePaisa = totalDuePaisa,
-                        netBalancePaisa = netBalancePaisa,
-                        entryCount = visibleTransactions.size
+                        totalIncomePaisa = summary.totalIncomePaisa,
+                        totalExpensePaisa = summary.totalExpensePaisa,
+                        totalDuePaisa = summary.totalPayableDuePaisa,
+                        netBalancePaisa = summary.accountBalancePaisa,
+                        entryCount = visibleTransactions.size,
+                        totalReceivableDuePaisa = summary.totalReceivableDuePaisa
                     )
                 }
 
                 item(key = "history_tabs") {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(MydailySpacing.sm)
                     ) {
                         TransactionHistoryFilter.entries.forEach { tab ->
@@ -213,7 +314,6 @@ fun IncomeExpenseScreen(
                             val chipShape = RoundedCornerShape(12.dp)
                             Surface(
                                 modifier = Modifier
-                                    .weight(1f)
                                     .heightIn(min = MydailyDimensions.minTouchTarget)
                                     .clip(chipShape)
                                     .clickable { onSelectHistoryFilter(tab) }
@@ -230,7 +330,7 @@ fun IncomeExpenseScreen(
                                 )
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -352,11 +452,16 @@ fun IncomeExpenseScreen(
                                 modifier = Modifier.testTag("ie_cat_filter_all")
                             )
                             availableCategoryFilters.forEach { catKey ->
+                                val storedCat = uiState.categories.firstOrNull {
+                                    it.id.equals(catKey, ignoreCase = true)
+                                }
                                 val preset = TransactionCategoryPreset.findByKey(catKey)
-                                val label = if (preset != null) {
-                                    stringResource(preset.labelRes)
-                                } else {
-                                    catKey
+                                val legacyRes = TransactionCategoryPreset.legacyLabelRes(catKey)
+                                val label = when {
+                                    storedCat != null -> storedCat.resolveName(context)
+                                    preset != null -> stringResource(preset.labelRes)
+                                    legacyRes != null -> stringResource(legacyRes)
+                                    else -> catKey
                                 }
                                 FilterChip(
                                     selected = uiState.selectedCategoryFilter == catKey,
@@ -426,13 +531,35 @@ fun IncomeExpenseScreen(
                         items = visibleTransactions,
                         key = { it.id }
                     ) { item ->
+                        val matchedPayable = if (item.type == TransactionType.BORROW) {
+                            item.relatedDueId?.let { payablesById[it] }
+                                ?: uiState.payables.firstOrNull { it.originTransactionId == item.id }
+                        } else null
+                        val matchedReceivable = if (item.type == TransactionType.LEND) {
+                            item.relatedDueId?.let { receivablesById[it] }
+                                ?: uiState.receivables.firstOrNull { it.originTransactionId == item.id }
+                        } else null
+
                         TransactionListItem(
                             item = item,
                             onEditClick = {
                                 editingItem = item
                                 isFormOpen = true
                             },
-                            onDeleteClick = { deletingItem = item }
+                            onDeleteClick = { deletingItem = item },
+                            categories = uiState.categories,
+                            persons = uiState.persons,
+                            payable = matchedPayable,
+                            receivable = matchedReceivable,
+                            onSettleClick = if (item.type.isDueOrigin) {
+                                {
+                                    editingSettlement = null
+                                    activeSettlementDueTx = item
+                                }
+                            } else null,
+                            onSettlementHistoryClick = if (item.type.isDueOrigin) {
+                                { activeHistoryDueTx = item }
+                            } else null
                         )
                     }
                 }
@@ -448,10 +575,20 @@ fun IncomeExpenseScreen(
                 isFormOpen = false
                 editingItem = null
             },
-            onSubmit = { type, amountPaisa, categoryKey, customName, note, dateMillis ->
+            onSubmit = { type, amountPaisa, categoryKey, customName, note, dateMillis, accountId, personId, personName ->
                 val currentEditing = editingItem
                 if (currentEditing == null) {
-                    onAddTransaction(type, amountPaisa, categoryKey, customName, note, dateMillis)
+                    onAddTransaction(
+                        type,
+                        amountPaisa,
+                        categoryKey,
+                        customName,
+                        note,
+                        dateMillis,
+                        accountId,
+                        personId,
+                        personName
+                    )
                 } else {
                     onUpdateTransaction(
                         currentEditing,
@@ -460,13 +597,128 @@ fun IncomeExpenseScreen(
                         categoryKey,
                         customName,
                         note,
-                        dateMillis
+                        dateMillis,
+                        accountId,
+                        personId,
+                        personName
                     )
                 }
                 isFormOpen = false
                 editingItem = null
+            },
+            categories = uiState.categories,
+            persons = uiState.persons,
+            accounts = uiState.accounts,
+            onOpenCategoryManager = { type ->
+                categoryManagerInitialType = type
             }
         )
+    }
+
+    categoryManagerInitialType?.let { initialType ->
+        CategoryManagerSheet(
+            initialType = initialType,
+            categories = uiState.categories,
+            onAddCategory = onAddCategory,
+            onUpdateCategory = onUpdateCategory,
+            onToggleArchive = onToggleCategoryArchive,
+            onDeleteOrReassign = onDeleteOrReassignCategory,
+            getUsageCount = getCategoryUsageCount,
+            onDismiss = { categoryManagerInitialType = null }
+        )
+    }
+
+    activeHistoryDueTx?.let { dueTx ->
+        val isPayable = dueTx.type == TransactionType.BORROW
+        val dueId = dueTx.relatedDueId
+            ?: if (isPayable) {
+                uiState.payables.firstOrNull { it.originTransactionId == dueTx.id }?.id
+            } else {
+                uiState.receivables.firstOrNull { it.originTransactionId == dueTx.id }?.id
+            }
+        val payable = if (isPayable) dueId?.let { payablesById[it] } else null
+        val receivable = if (!isPayable) dueId?.let { receivablesById[it] } else null
+        val personName = dueTx.personId?.let { personsById[it]?.resolveName(context) }.orEmpty()
+        val relatedSettlements = remember(uiState.settlements, dueId) {
+            if (dueId == null) emptyList() else uiState.settlements.filter { it.dueRecordId == dueId }
+        }
+        val original = payable?.originalAmountPaisa ?: receivable?.originalAmountPaisa ?: dueTx.amountPaisa
+        val settled = payable?.totalRepaidPaisa ?: receivable?.totalCollectedPaisa ?: 0L
+        val remaining = payable?.remainingDuePaisa ?: receivable?.remainingDuePaisa ?: dueTx.amountPaisa
+        val status = payable?.status ?: receivable?.status ?: SettlementStatus.UNSETTLED
+
+        SettlementHistorySheet(
+            isPayable = isPayable,
+            personName = personName,
+            originalAmountPaisa = original,
+            settledAmountPaisa = settled,
+            remainingDuePaisa = remaining,
+            status = status,
+            settlements = relatedSettlements,
+            onAddSettlementClick = {
+                editingSettlement = null
+                activeSettlementDueTx = dueTx
+            },
+            onEditSettlement = { settlement ->
+                editingSettlement = settlement
+                activeSettlementDueTx = dueTx
+            },
+            onDeleteSettlement = { settlement ->
+                onDeleteSettlement(settlement.id)
+            },
+            onDismiss = { activeHistoryDueTx = null }
+        )
+    }
+
+    activeSettlementDueTx?.let { dueTx ->
+        val isPayable = dueTx.type == TransactionType.BORROW
+        val dueId = dueTx.relatedDueId
+            ?: if (isPayable) {
+                uiState.payables.firstOrNull { it.originTransactionId == dueTx.id }?.id
+            } else {
+                uiState.receivables.firstOrNull { it.originTransactionId == dueTx.id }?.id
+            }
+        val payable = if (isPayable) dueId?.let { payablesById[it] } else null
+        val receivable = if (!isPayable) dueId?.let { receivablesById[it] } else null
+        val currentRemaining = payable?.remainingDuePaisa ?: receivable?.remainingDuePaisa ?: dueTx.amountPaisa
+        val editing = editingSettlement
+        val maxAllowed = if (editing != null) currentRemaining + editing.amountPaisa else currentRemaining
+        val personName = dueTx.personId?.let { personsById[it]?.resolveName(context) }.orEmpty()
+
+        if (dueId != null) {
+            SettlementFormDialog(
+                isPayable = isPayable,
+                personName = personName,
+                maxAllowedPaisa = maxAllowed,
+                editingSettlement = editing,
+                onConfirm = { amountPaisa, accountId, dateMillis, note ->
+                    if (editing == null) {
+                        onRecordSettlement(
+                            dueId,
+                            if (isPayable) TransactionType.PAYABLE_REPAYMENT else TransactionType.RECEIVABLE_COLLECTION,
+                            amountPaisa,
+                            accountId.ifBlank { DatabaseMigrations.DEFAULT_ACCOUNT_ID },
+                            dateMillis,
+                            note
+                        )
+                    } else {
+                        onEditSettlement(
+                            editing.id,
+                            amountPaisa,
+                            accountId.ifBlank { DatabaseMigrations.DEFAULT_ACCOUNT_ID },
+                            dateMillis,
+                            note
+                        )
+                    }
+                    activeSettlementDueTx = null
+                    editingSettlement = null
+                },
+                onDismiss = {
+                    activeSettlementDueTx = null
+                    editingSettlement = null
+                }
+            )
+        }
     }
 
     deletingItem?.let { target ->
@@ -476,7 +728,9 @@ fun IncomeExpenseScreen(
                 onDeleteTransaction(target)
                 deletingItem = null
             },
-            onDismiss = { deletingItem = null }
+            onDismiss = { deletingItem = null },
+            categories = uiState.categories,
+            persons = uiState.persons
         )
     }
 
@@ -490,6 +744,29 @@ fun IncomeExpenseScreen(
             },
             onDismiss = { showCustomRangeDialog = false }
         )
+    }
+}
+
+private fun resolveFinancialErrorMessage(
+    context: Context,
+    error: FinancialActionResult.Error,
+    currency: AppCurrency
+): String {
+    val formattedAmount = error.contextAmountPaisa?.let {
+        CurrencyFormatter.formatPaisa(it, currency = currency)
+    }.orEmpty()
+    return when (error.reason) {
+        FinancialErrorReason.INVALID_AMOUNT -> context.getString(R.string.ie_error_invalid_amount)
+        FinancialErrorReason.INVALID_CATEGORY -> context.getString(R.string.ie_error_empty_category)
+        FinancialErrorReason.EMPTY_PERSON -> context.getString(R.string.ie_error_empty_person)
+        FinancialErrorReason.INVALID_ACCOUNT -> context.getString(R.string.ie_error_invalid_account)
+        FinancialErrorReason.OVER_SETTLEMENT -> context.getString(R.string.ie_error_over_settlement, formattedAmount)
+        FinancialErrorReason.AMOUNT_BELOW_SETTLED -> context.getString(R.string.ie_error_amount_below_settled, formattedAmount)
+        FinancialErrorReason.CANNOT_DELETE_DUE_WITH_SETTLEMENTS -> context.getString(R.string.ie_error_delete_due_with_settlements)
+        FinancialErrorReason.CATEGORY_IN_USE -> context.getString(R.string.ie_error_category_in_use)
+        FinancialErrorReason.DUPLICATE_CATEGORY -> context.getString(R.string.ie_error_duplicate_category)
+        FinancialErrorReason.RECORD_NOT_FOUND,
+        FinancialErrorReason.INVALID_OPERATION -> context.getString(R.string.ie_error_generic)
     }
 }
 
@@ -535,4 +812,3 @@ private fun IncomeExpenseTopBar(
         }
     }
 }
-

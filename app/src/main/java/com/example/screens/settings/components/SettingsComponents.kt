@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.core.currency.AppCurrency
 import com.example.core.localization.AppLanguage
+import com.example.core.localization.WithActiveAppLanguage
 import com.example.screens.settings.AppThemeMode
 import com.example.theme.MydailyDimensions
 import com.example.theme.MydailySpacing
@@ -94,12 +95,6 @@ fun LanguageSelectorBlock(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = stringResource(R.string.settings_language_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
         Spacer(modifier = Modifier.height(MydailySpacing.md))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -137,12 +132,6 @@ fun ThemeSelectorBlock(
             text = stringResource(R.string.settings_theme_label),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = stringResource(R.string.settings_theme_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(MydailySpacing.md))
         Row(
@@ -397,7 +386,8 @@ fun CurrencyPickerSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface
     ) {
-        Column(
+        WithActiveAppLanguage {
+            Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = MydailySpacing.xl)
@@ -488,6 +478,7 @@ fun CurrencyPickerSheet(
                     }
                 }
             }
+        }
         }
     }
 }

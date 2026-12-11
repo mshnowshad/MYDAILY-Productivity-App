@@ -29,8 +29,8 @@ fun IncomeExpenseEnglishLightPreview() {
                 onSelectDateFilter = {},
                 onSelectCustomDateRange = { _, _ -> },
                 onSelectCategoryFilter = {},
-                onAddTransaction = { _, _, _, _, _, _ -> },
-                onUpdateTransaction = { _, _, _, _, _, _, _ -> },
+                onAddTransaction = { _, _, _, _, _, _, _, _, _ -> },
+                onUpdateTransaction = { _, _, _, _, _, _, _, _, _, _ -> },
                 onDeleteTransaction = {},
                 onBackClick = {}
             )
@@ -50,8 +50,8 @@ fun IncomeExpenseEnglishDarkPreview() {
                 onSelectDateFilter = {},
                 onSelectCustomDateRange = { _, _ -> },
                 onSelectCategoryFilter = {},
-                onAddTransaction = { _, _, _, _, _, _ -> },
-                onUpdateTransaction = { _, _, _, _, _, _, _ -> },
+                onAddTransaction = { _, _, _, _, _, _, _, _, _ -> },
+                onUpdateTransaction = { _, _, _, _, _, _, _, _, _, _ -> },
                 onDeleteTransaction = {},
                 onBackClick = {}
             )
@@ -71,8 +71,8 @@ fun IncomeExpenseBanglaLightPreview() {
                 onSelectDateFilter = {},
                 onSelectCustomDateRange = { _, _ -> },
                 onSelectCategoryFilter = {},
-                onAddTransaction = { _, _, _, _, _, _ -> },
-                onUpdateTransaction = { _, _, _, _, _, _, _ -> },
+                onAddTransaction = { _, _, _, _, _, _, _, _, _ -> },
+                onUpdateTransaction = { _, _, _, _, _, _, _, _, _, _ -> },
                 onDeleteTransaction = {},
                 onBackClick = {}
             )
@@ -92,8 +92,8 @@ fun IncomeExpenseBanglaDarkPreview() {
                 onSelectDateFilter = {},
                 onSelectCustomDateRange = { _, _ -> },
                 onSelectCategoryFilter = {},
-                onAddTransaction = { _, _, _, _, _, _ -> },
-                onUpdateTransaction = { _, _, _, _, _, _, _ -> },
+                onAddTransaction = { _, _, _, _, _, _, _, _, _ -> },
+                onUpdateTransaction = { _, _, _, _, _, _, _, _, _, _ -> },
                 onDeleteTransaction = {},
                 onBackClick = {}
             )
@@ -115,7 +115,7 @@ fun TransactionFormEnglishLightPreview() {
                     editingItem = null,
                     initialType = TransactionType.EXPENSE,
                     onDismiss = {},
-                    onSubmit = { _, _, _, _, _, _ -> }
+                    onSubmit = { _, _, _, _, _, _, _, _, _ -> }
                 )
             }
         }
@@ -136,7 +136,7 @@ fun TransactionFormEnglishDarkPreview() {
                     editingItem = null,
                     initialType = TransactionType.INCOME,
                     onDismiss = {},
-                    onSubmit = { _, _, _, _, _, _ -> }
+                    onSubmit = { _, _, _, _, _, _, _, _, _ -> }
                 )
             }
         }
@@ -157,7 +157,7 @@ fun TransactionFormBanglaLightPreview() {
                     editingItem = null,
                     initialType = TransactionType.EXPENSE,
                     onDismiss = {},
-                    onSubmit = { _, _, _, _, _, _ -> }
+                    onSubmit = { _, _, _, _, _, _, _, _, _ -> }
                 )
             }
         }
@@ -178,7 +178,7 @@ fun TransactionFormBanglaDarkPreview() {
                     editingItem = null,
                     initialType = TransactionType.INCOME,
                     onDismiss = {},
-                    onSubmit = { _, _, _, _, _, _ -> }
+                    onSubmit = { _, _, _, _, _, _, _, _, _ -> }
                 )
             }
         }

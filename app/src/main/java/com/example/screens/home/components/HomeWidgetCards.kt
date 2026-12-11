@@ -21,15 +21,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DashboardCustomize
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -67,6 +70,7 @@ fun MoneyOverviewCard(
     income: String,
     expense: String,
     due: String,
+    receivable: String = "৳0",
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -115,6 +119,12 @@ fun MoneyOverviewCard(
                 contentColor = semantic.warning,
                 modifier = Modifier.testTag("home_all_due_pill")
             )
+            StatusAmountPill(
+                text = stringResource(R.string.money_receivable_chip_format, receivable),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.testTag("home_all_receivable_pill")
+            )
         }
     }
 }
@@ -137,6 +147,120 @@ private fun StatusAmountPill(
             color = contentColor,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TasksOverviewCard(
+    todayCount: Int,
+    pendingCount: Int,
+    pendingTaskTitles: List<String>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val semantic = MydailyTheme.semanticColors
+    MydailyDashboardCard(
+        modifier = modifier.testTag("tasks_dashboard_card"),
+        onClick = onClick
+    ) {
+        CardHeaderRow(
+            icon = Icons.Outlined.TaskAlt,
+            title = stringResource(R.string.widget_tasks_title)
+        )
+        Spacer(modifier = Modifier.height(MydailySpacing.md))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(MydailySpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(MydailySpacing.sm)
+        ) {
+            StatusAmountPill(
+                text = stringResource(R.string.home_tasks_today_chip_format, todayCount),
+                containerColor = if (todayCount > 0) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    semantic.surfaceContainer
+                },
+                contentColor = if (todayCount > 0) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.testTag("home_tasks_today_pill")
+            )
+            StatusAmountPill(
+                text = stringResource(R.string.home_tasks_pending_chip_format, pendingCount),
+                containerColor = if (pendingCount > 0) {
+                    semantic.warningContainer
+                } else {
+                    semantic.successContainer
+                },
+                contentColor = if (pendingCount > 0) {
+                    semantic.warning
+                } else {
+                    semantic.success
+                },
+                modifier = Modifier.testTag("home_tasks_pending_pill")
+            )
+        }
+        Spacer(modifier = Modifier.height(MydailySpacing.md))
+        if (pendingTaskTitles.isEmpty()) {
+            Text(
+                text = stringResource(R.string.home_tasks_empty_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("home_tasks_empty_text")
+            )
+        } else {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(MydailySpacing.xs),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                pendingTaskTitles.take(3).forEachIndexed { index, title ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("home_task_preview_item_$index"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.RadioButtonUnchecked,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(MydailySpacing.sm))
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(MydailySpacing.md))
+        OutlinedButton(
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("home_tasks_view_all_button"),
+            shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.home_tasks_view_all),
+                style = MaterialTheme.typography.labelLarge
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
 
@@ -478,7 +602,7 @@ fun EmptyDashboardCard(
                     .testTag("empty_state_customize_button"),
                 shape = CircleShape
             ) {
-                Text(text = stringResource(R.string.action_customize))
+                Text(text = stringResource(R.string.customize_sheet_title))
             }
         }
     }

@@ -30,11 +30,13 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.core.localization.WithActiveAppLanguage
 import com.example.screens.tools.MydailyToolId
 import com.example.theme.MydailyDimensions
 import com.example.theme.MydailySpacing
@@ -58,7 +60,8 @@ fun PinToolsBottomSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = Modifier.testTag("pin_tools_sheet")
     ) {
-        Column(
+        WithActiveAppLanguage {
+            Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
@@ -116,7 +119,7 @@ fun PinToolsBottomSheet(
             Column(verticalArrangement = Arrangement.spacedBy(MydailySpacing.sm)) {
                 MydailyToolId.entries.forEach { tool ->
                     val isPinned = tool in pinnedTools
-                    val canToggle = isPinned || !isAtLimit
+                    val canToggle = isPinned || (tool.isImplemented && !isAtLimit)
                     PinToolOptionRow(
                         tool = tool,
                         isPinned = isPinned,
@@ -153,6 +156,7 @@ fun PinToolsBottomSheet(
                 }
             }
         }
+        }
     }
 }
 
@@ -163,7 +167,9 @@ private fun PinToolOptionRow(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val isAvailable = tool.isImplemented
     Surface(
+        modifier = Modifier.alpha(if (isAvailable || isPinned) 1f else 0.65f),
         shape = MaterialTheme.shapes.small,
         color = if (isPinned) {
             MaterialTheme.colorScheme.surface
@@ -192,14 +198,24 @@ private fun PinToolOptionRow(
                 modifier = Modifier.size(22.dp)
             )
             Spacer(modifier = Modifier.width(MydailySpacing.md))
-            Text(
-                text = stringResource(tool.titleRes),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(tool.titleRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!isAvailable) {
+                    Text(
+                        text = stringResource(R.string.tool_status_coming_soon),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
             Spacer(modifier = Modifier.width(MydailySpacing.sm))
             OutlinedButton(
                 onClick = onClick,
@@ -221,7 +237,13 @@ private fun PinToolOptionRow(
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(
-                        if (isPinned) R.string.pin_action_unpin else R.string.pin_action_pin
+                        if (isPinned) {
+                            R.string.pin_action_unpin
+                        } else if (!isAvailable) {
+                            R.string.tool_status_coming_soon
+                        } else {
+                            R.string.pin_action_pin
+                        }
                     ),
                     style = MaterialTheme.typography.labelMedium
                 )

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.R
+import com.example.core.data.database.AppDatabase
 import com.example.core.data.export.DataExportManager
 import com.example.core.data.importdata.DataImportManager
 import com.example.core.data.repositories.TransactionDataSource
@@ -14,6 +15,7 @@ import com.example.core.data.validation.BackupToolId
 import com.example.core.data.validation.ImportConflictStrategy
 import com.example.core.data.validation.ImportIssueReason
 import com.example.core.data.validation.ImportPreviewReport
+import com.example.screens.tools.task_manager.data.TaskDataSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -203,18 +205,30 @@ class DataManagementViewModel(
             ImportIssueReason.MISSING_CATEGORY -> R.string.dm_err_missing_category
             ImportIssueReason.INVALID_DATE -> R.string.dm_err_invalid_date
             ImportIssueReason.DUPLICATE_IN_FILE -> R.string.dm_err_duplicate_in_file
+            ImportIssueReason.MISSING_TASK_TITLE -> R.string.dm_err_missing_task_title
         }
         return context.getString(resId)
     }
 
     companion object {
-        fun factory(repository: TransactionDataSource): ViewModelProvider.Factory {
+        fun factory(
+            repository: TransactionDataSource,
+            taskRepository: TaskDataSource? = null,
+            database: AppDatabase? = null
+        ): ViewModelProvider.Factory {
             return object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     return DataManagementViewModel(
-                        exportManager = DataExportManager(repository),
-                        importManager = DataImportManager(repository)
+                        exportManager = DataExportManager(
+                            transactionRepository = repository,
+                            taskRepository = taskRepository
+                        ),
+                        importManager = DataImportManager(
+                            transactionRepository = repository,
+                            taskRepository = taskRepository,
+                            database = database
+                        )
                     ) as T
                 }
             }

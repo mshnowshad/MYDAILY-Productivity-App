@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material.icons.outlined.WaterDrop
@@ -66,6 +67,7 @@ import com.example.core.data.validation.ImportConflictStrategy
 import com.example.core.data.validation.ImportIssueReason
 import com.example.core.data.validation.ImportPreviewReport
 import com.example.core.localization.LocalAppLanguage
+import com.example.core.localization.WithActiveAppLanguage
 import com.example.screens.tools.income_expense.TransactionType
 import com.example.theme.MydailyDimensions
 import com.example.theme.MydailySpacing
@@ -85,7 +87,8 @@ enum class ExportFileFormat {
 
 enum class ExportScopeOption {
     ALL_TOOLS,
-    INCOME_EXPENSE
+    INCOME_EXPENSE,
+    TASK_MANAGER
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -103,7 +106,8 @@ fun DataExportSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface
     ) {
-        Column(
+        WithActiveAppLanguage {
+            Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
@@ -193,6 +197,17 @@ fun DataExportSheet(
             )
             Spacer(modifier = Modifier.height(MydailySpacing.sm))
             ScopeSelectRow(
+                icon = Icons.Outlined.TaskAlt,
+                title = stringResource(R.string.tool_tasks_name),
+                subtitle = stringResource(R.string.tool_tasks_subtitle),
+                selected = selectedScope == ExportScopeOption.TASK_MANAGER,
+                enabled = true,
+                badgeText = null,
+                onClick = { selectedScope = ExportScopeOption.TASK_MANAGER },
+                testTag = "dm_scope_task_manager"
+            )
+            Spacer(modifier = Modifier.height(MydailySpacing.sm))
+            ScopeSelectRow(
                 icon = Icons.Outlined.CheckCircle,
                 title = stringResource(R.string.tool_habits_name),
                 subtitle = stringResource(R.string.tool_habits_subtitle),
@@ -263,6 +278,7 @@ fun DataExportSheet(
                 }
             }
         }
+        }
     }
 }
 
@@ -282,7 +298,6 @@ fun DataImportSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val semantic = MydailyTheme.semanticColors
-    val context = LocalContext.current
     val language = LocalAppLanguage.current
     val currency = LocalAppCurrency.current
 
@@ -291,7 +306,9 @@ fun DataImportSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface
     ) {
-        Column(
+        WithActiveAppLanguage {
+            val context = LocalContext.current
+            Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
@@ -435,7 +452,7 @@ fun DataImportSheet(
                             Text(
                                 text = stringResource(
                                     R.string.dm_preview_counts_format,
-                                    previewReport.validTransactions.size,
+                                    previewReport.totalValidRecordsCount,
                                     previewReport.invalidRows.size,
                                     previewReport.newRecordsCount,
                                     previewReport.duplicateCount
@@ -446,67 +463,129 @@ fun DataImportSheet(
                         }
                     }
 
-                    if (previewReport.validTransactions.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(MydailySpacing.md))
-                        Text(
-                            text = stringResource(R.string.dm_sample_records_label),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(MydailySpacing.xs))
+                    if (previewReport.hasValidRecords) {
                         val dateFmt = remember(language) { SimpleDateFormat("dd MMM yyyy", language.locale) }
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            previewReport.validTransactions.take(3).forEach { tx ->
-                                val noteText = tx.note.ifBlank { stringResource(R.string.ie_no_note_fallback) }
-                                val catText = tx.resolveCategoryLabel(context)
-                                val dateText = dateFmt.format(Date(tx.transactionDateMillis))
-                                val amtText = when {
-                                    tx.isDue -> CurrencyFormatter.formatPaisa(tx.amountPaisa, currency = currency)
-                                    tx.type == TransactionType.INCOME -> CurrencyFormatter.formatPaisa(
-                                        tx.amountPaisa,
-                                        currency = currency,
-                                        includePlusSign = true
-                                    )
-                                    else -> "−${CurrencyFormatter.formatPaisa(tx.amountPaisa, currency = currency)}"
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(1.dp, semantic.hairlineBorder)
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
+                        if (previewReport.validTransactions.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(MydailySpacing.md))
+                            Text(
+                                text = stringResource(R.string.dm_sample_records_label),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.height(MydailySpacing.xs))
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                previewReport.validTransactions.take(3).forEach { tx ->
+                                    val noteText = tx.note.ifBlank { stringResource(R.string.ie_no_note_fallback) }
+                                    val catText = tx.resolveCategoryLabel(context)
+                                    val dateText = dateFmt.format(Date(tx.transactionDateMillis))
+                                    val amtText = when {
+                                        tx.isDue -> CurrencyFormatter.formatPaisa(tx.amountPaisa, currency = currency)
+                                        tx.type == TransactionType.INCOME -> CurrencyFormatter.formatPaisa(
+                                            tx.amountPaisa,
+                                            currency = currency,
+                                            includePlusSign = true
+                                        )
+                                        else -> "−${CurrencyFormatter.formatPaisa(tx.amountPaisa, currency = currency)}"
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(1.dp, semantic.hairlineBorder)
                                     ) {
-                                        Column(modifier = Modifier.weight(1f)) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = noteText,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                Text(
+                                                    text = "$catText · $dateText",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(8.dp))
                                             Text(
-                                                text = noteText,
-                                                style = MaterialTheme.typography.titleSmall,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = "$catText · $dateText",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
+                                                text = amtText,
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                                color = when {
+                                                    tx.isDue -> semantic.warning
+                                                    tx.type == TransactionType.INCOME -> semantic.success
+                                                    else -> semantic.expense
+                                                }
                                             )
                                         }
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = amtText,
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = when {
-                                                tx.isDue -> semantic.warning
-                                                tx.type == TransactionType.INCOME -> semantic.success
-                                                else -> semantic.expense
+                                    }
+                                }
+                            }
+                        }
+
+                        if (previewReport.validTasks.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(MydailySpacing.md))
+                            Text(
+                                text = stringResource(R.string.dm_sample_tasks_label),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.height(MydailySpacing.xs))
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                previewReport.validTasks.take(3).forEach { task ->
+                                    val dateText = dateFmt.format(Date(task.dueDateMillis))
+                                    val statusLabel = stringResource(
+                                        if (task.isCompleted) R.string.dm_task_completed_badge else R.string.dm_task_pending_badge
+                                    )
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(1.dp, semantic.hairlineBorder)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = task.title,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                Text(
+                                                    text = dateText,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
                                             }
-                                        )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Surface(
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = if (task.isCompleted) semantic.successContainer else semantic.surfaceContainer
+                                            ) {
+                                                Text(
+                                                    text = statusLabel,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = if (task.isCompleted) semantic.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -611,35 +690,42 @@ fun DataImportSheet(
                 }
             }
         }
+        }
     }
 
     if (awaitingOverwriteConfirmation && previewReport != null) {
         AlertDialog(
             onDismissRequest = onCancelOverwrite,
-            title = { Text(stringResource(R.string.dm_overwrite_dialog_title)) },
+            title = { WithActiveAppLanguage { Text(stringResource(R.string.dm_overwrite_dialog_title)) } },
             text = {
-                Text(
-                    stringResource(
-                        R.string.dm_overwrite_dialog_body,
-                        previewReport.duplicateCount
+                WithActiveAppLanguage {
+                    Text(
+                        stringResource(
+                            R.string.dm_overwrite_dialog_body,
+                            previewReport.duplicateCount
+                        )
                     )
-                )
+                }
             },
             confirmButton = {
-                Button(
-                    onClick = onConfirmImport,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = semantic.warning,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    modifier = Modifier.testTag("dm_overwrite_confirm_button")
-                ) {
-                    Text(stringResource(R.string.dm_overwrite_confirm_button))
+                WithActiveAppLanguage {
+                    Button(
+                        onClick = onConfirmImport,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = semantic.warning,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        modifier = Modifier.testTag("dm_overwrite_confirm_button")
+                    ) {
+                        Text(stringResource(R.string.dm_overwrite_confirm_button))
+                    }
                 }
             },
             dismissButton = {
-                TextButton(onClick = onCancelOverwrite) {
-                    Text(stringResource(R.string.ie_cancel_button))
+                WithActiveAppLanguage {
+                    TextButton(onClick = onCancelOverwrite) {
+                        Text(stringResource(R.string.ie_cancel_button))
+                    }
                 }
             }
         )

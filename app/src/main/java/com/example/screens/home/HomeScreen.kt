@@ -16,26 +16,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.R
 import com.example.components.ScreenHeader
 import com.example.screens.home.components.BlockerStatusCard
@@ -44,6 +44,7 @@ import com.example.screens.home.components.CustomizeDashboardSheet
 import com.example.screens.home.components.EmptyDashboardCard
 import com.example.screens.home.components.HabitsProgressCard
 import com.example.screens.home.components.MoneyOverviewCard
+import com.example.screens.home.components.TasksOverviewCard
 import com.example.screens.home.components.WaterReminderCard
 import com.example.theme.MydailyDimensions
 import com.example.theme.MydailySpacing
@@ -66,8 +67,21 @@ fun HomeScreen(
     onResetWidgetDefaults: () -> Unit,
     onWidgetNavigate: (DashboardWidgetId) -> Unit,
     onQuickFocusClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRefreshTaskSummary: () -> Unit = {}
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                onRefreshTaskSummary()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
     val greetingText = rememberGreetingText()
     val currentDateText = rememberFormattedDate()
     val visibleWidgets = remember(uiState.widgetConfigs) {
@@ -136,42 +150,23 @@ private fun HomeHeader(
     dateText: String,
     onCustomizeClick: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        ScreenHeader(
-            title = greeting,
-            subtitle = dateText
+    ScreenHeader(
+        title = greeting,
+        subtitle = dateText
+    ) {
+        OutlinedButton(
+            onClick = onCustomizeClick,
+            modifier = Modifier
+                .size(MydailyDimensions.minTouchTarget)
+                .testTag("customize_dashboard_button"),
+            shape = CircleShape,
+            contentPadding = PaddingValues(0.dp),
+            border = BorderStroke(1.dp, MydailyTheme.semanticColors.hairlineBorder)
         ) {
-            OutlinedButton(
-                onClick = onCustomizeClick,
-                modifier = Modifier
-                    .heightIn(min = MydailyDimensions.minTouchTarget)
-                    .testTag("customize_dashboard_button"),
-                shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                border = BorderStroke(1.dp, MydailyTheme.semanticColors.hairlineBorder)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Tune,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.action_customize),
-                    style = MaterialTheme.typography.labelLarge
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(MydailySpacing.sm))
-        Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = MydailyTheme.semanticColors.surfaceContainer
-        ) {
-            Text(
-                text = stringResource(R.string.sample_data_badge),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            Icon(
+                imageVector = Icons.Outlined.Tune,
+                contentDescription = stringResource(R.string.customize_sheet_title),
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -260,7 +255,16 @@ private fun SingleWidgetCard(
             income = uiState.allIncomeFormatted,
             expense = uiState.allExpenseFormatted,
             due = uiState.allDueFormatted,
+            receivable = uiState.allReceivableFormatted,
             onClick = { onWidgetNavigate(DashboardWidgetId.MONEY) },
+            modifier = modifier
+        )
+
+        DashboardWidgetId.TASKS -> TasksOverviewCard(
+            todayCount = uiState.tasksTodayCount,
+            pendingCount = uiState.tasksPendingCount,
+            pendingTaskTitles = uiState.pendingTaskTitles,
+            onClick = { onWidgetNavigate(DashboardWidgetId.TASKS) },
             modifier = modifier
         )
 

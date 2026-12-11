@@ -165,8 +165,7 @@ fun SettingsScreen(
                 .padding(horizontal = horizontalMargin, vertical = MydailySpacing.lg)
         ) {
             ScreenHeader(
-                title = stringResource(R.string.settings_screen_title),
-                subtitle = stringResource(R.string.settings_screen_subtitle)
+                title = stringResource(R.string.settings_screen_title)
             )
 
             Spacer(modifier = Modifier.height(MydailySpacing.lg))
@@ -322,10 +321,15 @@ fun SettingsScreen(
                 isExportSheetOpen = false
                 val backupFormat = format.toBackupFormat()
                 val exportAll = scope == ExportScopeOption.ALL_TOOLS
-                onPrepareExport(backupFormat, exportAll, BackupToolId.INCOME_EXPENSE)
+                val selectedTool = when (scope) {
+                    ExportScopeOption.TASK_MANAGER -> BackupToolId.TASK_MANAGER
+                    ExportScopeOption.ALL_TOOLS, ExportScopeOption.INCOME_EXPENSE -> BackupToolId.INCOME_EXPENSE
+                }
+                onPrepareExport(backupFormat, exportAll, selectedTool)
                 val suggestedName = DataExportManager.suggestedFileName(
                     format = backupFormat,
-                    exportAllTools = exportAll
+                    exportAllTools = exportAll,
+                    selectedTool = selectedTool
                 )
                 when (backupFormat) {
                     BackupFileFormat.JSON -> exportJsonLauncher?.launch(suggestedName)

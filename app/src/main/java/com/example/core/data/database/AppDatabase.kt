@@ -4,16 +4,41 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.core.data.models.AccountEntity
+import com.example.core.data.models.CategoryEntity
+import com.example.core.data.models.PayableEntity
+import com.example.core.data.models.PersonEntity
+import com.example.core.data.models.ReceivableEntity
+import com.example.core.data.models.SettlementEntity
 import com.example.core.data.models.TransactionEntity
+import com.example.screens.tools.task_manager.data.TaskDao
+import com.example.screens.tools.task_manager.data.TaskEntity
 
 @Database(
-    entities = [TransactionEntity::class],
-    version = 1,
+    entities = [
+        TransactionEntity::class,
+        AccountEntity::class,
+        PersonEntity::class,
+        CategoryEntity::class,
+        ReceivableEntity::class,
+        PayableEntity::class,
+        SettlementEntity::class,
+        TaskEntity::class
+    ],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun transactionDao(): TransactionDao
+    abstract fun accountDao(): AccountDao
+    abstract fun personDao(): PersonDao
+    abstract fun categoryDao(): CategoryDao
+    abstract fun receivableDao(): ReceivableDao
+    abstract fun payableDao(): PayableDao
+    abstract fun settlementDao(): SettlementDao
+    abstract fun taskDao(): TaskDao
 
     companion object {
         @Volatile
@@ -25,7 +50,24 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "mydaily_offline.db"
-                ).build().also { INSTANCE = it }
+                )
+                    .addMigrations(
+                        DatabaseMigrations.MIGRATION_1_2,
+                        DatabaseMigrations.MIGRATION_2_3
+                    )
+                    .addCallback(object : Callback() {
+                        override fun onCreate(db: SupportSQLiteDatabase) {
+                            super.onCreate(db)
+                            DatabaseMigrations.seedDefaultsSql(db)
+                        }
+
+                        override fun onOpen(db: SupportSQLiteDatabase) {
+                            super.onOpen(db)
+                            DatabaseMigrations.seedDefaultsSql(db)
+                        }
+                    })
+                    .build()
+                    .also { INSTANCE = it }
             }
         }
     }

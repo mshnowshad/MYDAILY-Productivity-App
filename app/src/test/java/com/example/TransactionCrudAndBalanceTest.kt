@@ -276,7 +276,9 @@ class TransactionCrudAndBalanceTest {
     @Test
     fun dueCategory_excludedFromAllIncomeAndNetBalance_andDisplayCurrencyChangeDoesNotMutateData() =
         runTest(testDispatcher) {
-            assertTrue(TransactionCategoryPreset.DUE in TransactionCategoryPreset.forType(TransactionType.INCOME))
+            assertEquals(6, TransactionCategoryPreset.forType(TransactionType.INCOME).size)
+            assertEquals(6, TransactionCategoryPreset.forType(TransactionType.EXPENSE).size)
+            assertTrue(TransactionCategoryPreset.findByKey("due") == null)
 
             val repo = FakeTransactionDataSource()
             val currencyFlow = MutableStateFlow(AppCurrency.BDT)
@@ -299,10 +301,10 @@ class TransactionCrudAndBalanceTest {
                 note = "Gift",
                 transactionDateMillis = now
             )
-            val dueTx = repo.addTransaction(
-                type = TransactionType.INCOME,
-                amountPaisa = 500_000L, // ৳5,000 Due
-                categoryKey = TransactionCategoryPreset.DUE.key,
+            val borrowTx = repo.addTransaction(
+                type = TransactionType.BORROW,
+                amountPaisa = 500_000L, // ৳5,000 Borrowed
+                categoryKey = "",
                 customCategoryName = null,
                 note = "Loan from Rahim",
                 transactionDateMillis = now
@@ -317,40 +319,39 @@ class TransactionCrudAndBalanceTest {
             )
             advanceUntilIdle()
 
-            assertTrue(dueTx.isDue)
+            assertTrue(borrowTx.isDue)
 
             val summary = TransactionFilterEngine.calculateSummary(repo.getAllSnapshot())
             assertEquals(1_000_000L, summary.totalIncomePaisa)
             assertEquals(300_000L, summary.totalExpensePaisa)
-            assertEquals(500_000L, summary.totalDuePaisa)
-            assertEquals(700_000L, summary.netBalancePaisa)
+            assertEquals(500_000L, summary.totalPayableDuePaisa)
+            assertEquals(1_200_000L, summary.accountBalancePaisa)
 
-            assertEquals("৳7,000", homeViewModel.uiState.value.currentBalanceFormatted)
+            assertEquals("৳12,000", homeViewModel.uiState.value.currentBalanceFormatted)
             assertEquals("৳10,000", homeViewModel.uiState.value.allIncomeFormatted)
             assertEquals("৳3,000", homeViewModel.uiState.value.allExpenseFormatted)
             assertEquals("৳5,000", homeViewModel.uiState.value.allDueFormatted)
 
-            // Due must appear inside the existing Income transaction list
-            val incomeHistory = TransactionFilterEngine.filter(
+            val borrowHistory = TransactionFilterEngine.filter(
                 uiState = IncomeExpenseUiState(
                     transactions = repo.getAllSnapshot(),
-                    selectedHistoryFilter = TransactionHistoryFilter.INCOME
+                    selectedHistoryFilter = TransactionHistoryFilter.BORROW
                 )
             )
-            assertEquals(3, incomeHistory.size)
-            assertTrue(incomeHistory.any { it.id == dueTx.id && it.isDue })
+            assertEquals(1, borrowHistory.size)
+            assertEquals(borrowTx.id, borrowHistory.first().id)
 
             // Currency switch is DISPLAY-ONLY: symbol updates, stored amounts and currencyCode never mutate
             currencyFlow.value = AppCurrency.USD
             advanceUntilIdle()
 
-            assertEquals("$7,000", homeViewModel.uiState.value.currentBalanceFormatted)
+            assertEquals("$12,000", homeViewModel.uiState.value.currentBalanceFormatted)
             assertEquals("$10,000", homeViewModel.uiState.value.allIncomeFormatted)
             assertEquals("$3,000", homeViewModel.uiState.value.allExpenseFormatted)
             assertEquals("$5,000", homeViewModel.uiState.value.allDueFormatted)
 
             val storedAfterCurrencyChange = repo.getAllSnapshot()
             assertTrue(storedAfterCurrencyChange.all { it.currency == AppCurrency.BDT })
-            assertEquals(500_000L, storedAfterCurrencyChange.first { it.id == dueTx.id }.amountPaisa)
+            assertEquals(500_000L, storedAfterCurrencyChange.first { it.id == borrowTx.id }.amountPaisa)
         }
 }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 
 enum class DashboardWidgetId {
     MONEY,
+    TASKS,
     HABITS,
     CLOCK_TIMER,
     WATER_REMINDER,
@@ -29,16 +30,16 @@ enum class WaterStatusMode {
     PAUSED
 }
 
-/**
- * UI demonstration state for the MYDAILY Home Dashboard.
- * All financial, habit, timer, water, and blocker values below are sample preview data only.
- */
 @Immutable
 data class HomeDashboardUiState(
     val currentBalanceFormatted: String = "৳27,619.50",
     val allIncomeFormatted: String = "৳29,500",
     val allExpenseFormatted: String = "৳1,880.50",
     val allDueFormatted: String = "৳5,000",
+    val allReceivableFormatted: String = "৳0",
+    val tasksTodayCount: Int = 0,
+    val tasksPendingCount: Int = 0,
+    val pendingTaskTitles: List<String> = emptyList(),
     val sampleHabits: List<SampleHabitItem> = defaultSampleHabits(),
     val extraCompletedCount: Int = 1,
     val extraTotalCount: Int = 1,
@@ -75,6 +76,7 @@ fun defaultSampleHabits(): List<SampleHabitItem> = listOf(
 
 fun defaultWidgetConfigs(): List<DashboardWidgetConfig> = listOf(
     DashboardWidgetConfig(DashboardWidgetId.MONEY, isVisible = true),
+    DashboardWidgetConfig(DashboardWidgetId.TASKS, isVisible = true),
     DashboardWidgetConfig(DashboardWidgetId.HABITS, isVisible = true),
     DashboardWidgetConfig(DashboardWidgetId.CLOCK_TIMER, isVisible = true),
     DashboardWidgetConfig(DashboardWidgetId.WATER_REMINDER, isVisible = true),
