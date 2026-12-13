@@ -69,12 +69,12 @@ fun ProvideAppLanguage(
         }
     }
 
-    val localizedContext = remember(rawBaseContext, language, isInspection) {
+    val localizedContext = remember(rawBaseContext, baseConfiguration, language, isInspection) {
         if (isInspection) {
             rawBaseContext
         } else {
             Locale.setDefault(language.locale)
-            val overrideConfig = Configuration(rawBaseContext.resources.configuration).apply {
+            val overrideConfig = Configuration(baseConfiguration).apply {
                 setLocale(language.locale)
                 setLayoutDirection(language.locale)
             }

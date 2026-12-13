@@ -45,7 +45,7 @@ enum class MydailyToolId(
         shortTitleRes = R.string.tool_clock_short,
         subtitleRes = R.string.tool_clock_subtitle,
         icon = Icons.Outlined.Timer,
-        isImplemented = false
+        isImplemented = true
     ),
     SHORTS_BLOCKER(
         titleRes = R.string.tool_blocker_name,

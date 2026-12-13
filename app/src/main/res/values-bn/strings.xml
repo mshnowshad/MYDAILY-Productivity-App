@@ -429,6 +429,28 @@
     <string name="tm_error_empty_title">অনুগ্রহ করে কাজের শিরোনাম লিখুন।</string>
     <string name="tm_error_generic">কাজটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
 
+    <!-- Flip Clock -->
+    <string name="fc_tool_badge_active">ফ্লিপ ক্লক</string>
+    <string name="fc_back_cd">ফ্লিপ ক্লক বন্ধ করুন</string>
+    <string name="fc_settings_cd">ফ্লিপ ক্লক সেটিংস</string>
+    <string name="fc_settings_title">ফ্লিপ ক্লক সেটিংস</string>
+    <string name="fc_settings_time_format_label">সময়ের ফরম্যাট</string>
+    <string name="fc_settings_format_12h">১২-ঘণ্টা</string>
+    <string name="fc_settings_format_24h">২৪-ঘণ্টা</string>
+    <string name="fc_settings_show_seconds_title">সেকেন্ড দেখান</string>
+    <string name="fc_settings_show_seconds_subtitle">লাইভ সেকেন্ড ফ্লিপ কার্ড দেখান</string>
+    <string name="fc_settings_font_style_label">ফন্ট স্টাইল</string>
+    <string name="fc_font_arial_black_title">Arial Black / Helvetica Neue Bold</string>
+    <string name="fc_font_arial_black_subtitle">ভারী ও মোটা ডেস্ক ক্লক সংখ্যা</string>
+    <string name="fc_font_oswald_bebas_title">Oswald / Bebas Neue</string>
+    <string name="fc_font_oswald_bebas_subtitle">লম্বা ও চাপা রেট্রো ডিসপ্লে</string>
+    <string name="fc_font_roboto_inter_title">Roboto Bold / Inter Black</string>
+    <string name="fc_font_roboto_inter_subtitle">পরিষ্কার ও আধুনিক স্যান্স-সেরিফ</string>
+    <string name="fc_font_preview_sample">123456</string>
+    <string name="fc_battery_cd_format">ব্যাটারি %1$d শতাংশ</string>
+    <string name="fc_battery_charging_cd_format">ব্যাটারি %1$d শতাংশ, চার্জ হচ্ছে</string>
+    <string name="fc_clock_display_cd_format">বর্তমান সময় %1$s</string>
+
     <!-- Preview Interaction Feedback -->
     <string name="preview_click_feedback_format">%1$s স্ক্রিন পরবর্তী রিভিউ ধাপে ডিজাইন করা হবে।</string>
     <string name="preview_focus_shortcut_feedback">২৫ মিনিটের ফোকাস টাইমার শর্টকাটে ট্যাপ করা হয়েছে (স্ক্রিন ডিজাইন আসছে)।</string>

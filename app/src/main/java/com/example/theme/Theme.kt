@@ -97,10 +97,14 @@ private val DarkSemanticColors = MydailySemanticColors(
 )
 
 val LocalMydailySemanticColors = staticCompositionLocalOf { LightSemanticColors }
+val LocalMydailyIsDarkTheme = staticCompositionLocalOf { false }
 
 object MydailyTheme {
     val semanticColors: MydailySemanticColors
         @Composable get() = LocalMydailySemanticColors.current
+
+    val isDarkTheme: Boolean
+        @Composable get() = LocalMydailyIsDarkTheme.current
 }
 
 @Composable
@@ -112,7 +116,8 @@ fun MydailyTheme(
     val semanticColors = if (darkTheme) DarkSemanticColors else LightSemanticColors
 
     CompositionLocalProvider(
-        LocalMydailySemanticColors provides semanticColors
+        LocalMydailySemanticColors provides semanticColors,
+        LocalMydailyIsDarkTheme provides darkTheme
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

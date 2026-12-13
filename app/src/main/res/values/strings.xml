@@ -429,6 +429,28 @@
     <string name="tm_error_empty_title">Please enter a task title.</string>
     <string name="tm_error_generic">Could not save the task. Please try again.</string>
 
+    <!-- Flip Clock -->
+    <string name="fc_tool_badge_active">Flip Clock</string>
+    <string name="fc_back_cd">Exit Flip Clock</string>
+    <string name="fc_settings_cd">Flip Clock settings</string>
+    <string name="fc_settings_title">Flip Clock Settings</string>
+    <string name="fc_settings_time_format_label">Time Format</string>
+    <string name="fc_settings_format_12h">12-Hour</string>
+    <string name="fc_settings_format_24h">24-Hour</string>
+    <string name="fc_settings_show_seconds_title">Show Seconds</string>
+    <string name="fc_settings_show_seconds_subtitle">Display live seconds flip cards</string>
+    <string name="fc_settings_font_style_label">Font Style</string>
+    <string name="fc_font_arial_black_title">Arial Black / Helvetica Neue Bold</string>
+    <string name="fc_font_arial_black_subtitle">Heavy, thick desk clock digits</string>
+    <string name="fc_font_oswald_bebas_title">Oswald / Bebas Neue</string>
+    <string name="fc_font_oswald_bebas_subtitle">Tall, condensed retro display</string>
+    <string name="fc_font_roboto_inter_title">Roboto Bold / Inter Black</string>
+    <string name="fc_font_roboto_inter_subtitle">Clean, modern Android sans-serif</string>
+    <string name="fc_font_preview_sample">123456</string>
+    <string name="fc_battery_cd_format">Battery %1$d percent</string>
+    <string name="fc_battery_charging_cd_format">Battery %1$d percent, charging</string>
+    <string name="fc_clock_display_cd_format">Current time %1$s</string>
+
     <!-- Preview Interaction Feedback -->
     <string name="preview_click_feedback_format">%1$s screen will be designed next in our review flow.</string>
     <string name="preview_focus_shortcut_feedback">25-minute focus timer shortcut tapped (screen design upcoming).</string>

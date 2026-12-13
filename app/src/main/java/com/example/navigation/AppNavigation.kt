@@ -45,6 +45,7 @@ import com.example.screens.tools.ToolBadgeTone
 import com.example.screens.tools.ToolsScreen
 import com.example.screens.tools.components.PinToolsBottomSheet
 import com.example.screens.tools.defaultPinnedTools
+import com.example.screens.tools.flip_clock.ui.FlipClockScreen
 import com.example.screens.tools.income_expense.IncomeExpenseScreen
 import com.example.screens.tools.income_expense.IncomeExpenseViewModel
 import com.example.screens.tools.sampleToolCards
@@ -112,6 +113,7 @@ fun AppNavigation(
     var selectedTab by rememberSaveable { mutableStateOf(MydailyTab.HOME) }
     var isIncomeExpenseOpen by rememberSaveable { mutableStateOf(false) }
     var isTaskManagerOpen by rememberSaveable { mutableStateOf(false) }
+    var isFlipClockOpen by rememberSaveable { mutableStateOf(false) }
     var isPinSheetOpen by rememberSaveable { mutableStateOf(false) }
 
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
@@ -202,6 +204,13 @@ fun AppNavigation(
         return
     }
 
+    if (isFlipClockOpen) {
+        FlipClockScreen(
+            onExit = { isFlipClockOpen = false }
+        )
+        return
+    }
+
     if (selectedTab != MydailyTab.HOME) {
         BackHandler {
             selectedTab = MydailyTab.HOME
@@ -222,6 +231,7 @@ fun AppNavigation(
                             when (tool) {
                                 MydailyToolId.INCOME_EXPENSE -> isIncomeExpenseOpen = true
                                 MydailyToolId.TASK_MANAGER -> isTaskManagerOpen = true
+                                MydailyToolId.CLOCK_TIMER -> isFlipClockOpen = true
                                 else -> Unit
                             }
                         },
@@ -251,6 +261,7 @@ fun AppNavigation(
                         when (widgetId) {
                             DashboardWidgetId.MONEY -> isIncomeExpenseOpen = true
                             DashboardWidgetId.TASKS -> isTaskManagerOpen = true
+                            DashboardWidgetId.CLOCK_TIMER -> isFlipClockOpen = true
                             else -> Unit
                         }
                     },
@@ -272,7 +283,13 @@ fun AppNavigation(
                 } else {
                     ToolBadgeTone.SUCCESS
                 }
-                val toolCards = remember(homeUiState.currentBalanceFormatted, taskBadgeText, taskBadgeTone) {
+                val flipClockBadgeText = stringResource(R.string.fc_tool_badge_active)
+                val toolCards = remember(
+                    homeUiState.currentBalanceFormatted,
+                    taskBadgeText,
+                    taskBadgeTone,
+                    flipClockBadgeText
+                ) {
                     sampleToolCards().map { card ->
                         when (card.id) {
                             MydailyToolId.INCOME_EXPENSE -> card.copy(
@@ -281,6 +298,10 @@ fun AppNavigation(
                             MydailyToolId.TASK_MANAGER -> card.copy(
                                 statusText = taskBadgeText,
                                 badgeTone = taskBadgeTone
+                            )
+                            MydailyToolId.CLOCK_TIMER -> card.copy(
+                                statusText = flipClockBadgeText,
+                                badgeTone = ToolBadgeTone.PRIMARY
                             )
                             else -> card
                         }
@@ -292,6 +313,7 @@ fun AppNavigation(
                         when (tool) {
                             MydailyToolId.INCOME_EXPENSE -> isIncomeExpenseOpen = true
                             MydailyToolId.TASK_MANAGER -> isTaskManagerOpen = true
+                            MydailyToolId.CLOCK_TIMER -> isFlipClockOpen = true
                             else -> Unit
                         }
                     },

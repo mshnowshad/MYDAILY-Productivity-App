@@ -567,8 +567,8 @@ class TaskManagerLogicTest {
     fun toolsImplementationFlags_distinguishActiveVsUpcomingTools() {
         assertTrue(MydailyToolId.INCOME_EXPENSE.isImplemented)
         assertTrue(MydailyToolId.TASK_MANAGER.isImplemented)
+        assertTrue(MydailyToolId.CLOCK_TIMER.isImplemented)
         assertFalse(MydailyToolId.HABIT_TRACKER.isImplemented)
-        assertFalse(MydailyToolId.CLOCK_TIMER.isImplemented)
         assertFalse(MydailyToolId.SHORTS_BLOCKER.isImplemented)
         assertFalse(MydailyToolId.WATER_REMINDER.isImplemented)
 
