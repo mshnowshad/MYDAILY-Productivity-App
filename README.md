@@ -1,47 +1,74 @@
 # MYDAILY
 
-An offline-first everyday productivity Android application built with **Kotlin** and **Jetpack Compose** using the **Calm Focus Slate & Teal** Material 3 design system.
+An offline-first everyday productivity Android app built with **Kotlin** and **Jetpack Compose** using Material Design 3.
 
-MYDAILY keeps all user data locally on the device using **Room** and **Jetpack DataStore**, with full runtime bilingual support for **English** and **বাংলা (Bangla)**.
+MYDAILY saves all user data locally on the device using **Room** and **Jetpack DataStore**, with instant in-app language switching between **English** and **বাংলা (Bangla)**.
 
 ---
 
-## Features
+## What We Did (Implemented)
 
-### Implemented
+### 1. Income & Expense Tracker (`screens/tools/income_expense`)
+- Offline SQLite ledger powered by Room (`AppDatabase` v3) with exact integer (`amountPaisa`) arithmetic.
+- Full **Income** and **Expense** CRUD (add, edit, delete with confirmation).
+- Financial system entities: **Transactions**, **Accounts**, **People**, **Categories**, **Receivables**, **Payables**, and **Settlements**.
+- **Due / Loan (`ঋণ`) Rules:** Stored separately from **All Income** and **Net Balance**.
+- Search by note or category (English & বাংলা) and filter by type, date range, and category.
 
-- **Income & Expense Tracker** (`screens/tools/income_expense`)
-  - Offline SQLite ledger powered by Room (`transactions` table) with exact integer (`amountPaisa`) arithmetic.
-  - Supports **Income** and **Expense** CRUD (add, edit, delete with confirmation dialog).
-  - Consistent form field order: **Note → Amount → Category → Date → Save**.
-  - Transaction cards prioritize **Note**, followed by **Category**, **Date**, and clearly formatted amounts.
-  - **Due / Loan (`ঋণ`) Category Rules:** Stored as an Income category while kept separate from **All Income** and **Net Balance** (`Net Balance = All Income (excluding Due) - All Expense`).
-  - Search by note/category (English & বাংলা) and filter by type (All / Income / Expense), date range (Today, This Week, This Month, Custom), and category.
-- **Customizable Home Dashboard** (`screens/home`)
-  - Live financial overview card showing **Net Balance**, **All Income**, **All Expense**, and **Due / Loan**.
-  - Reorder, show/hide, or reset dashboard widget cards via `CustomizeDashboardSheet`.
-  - Changes persist permanently across app restarts in Jetpack DataStore Preferences.
-- **Pinned Tool Shortcuts Bar** (`components/PinnedToolsBar.kt`)
-  - Pin up to 2 quick-access tools directly above the bottom navigation bar (`PinToolsBottomSheet`).
-  - Supports 0, 1, or 2 pinned tools and preserves selection and order across restarts.
-- **Bilingual Language System (English / বাংলা)** (`core/localization`)
-  - Instant in-app switching between **English** (`en`) and **বাংলা** (`bn`) from **Settings → Language**, backed by `res/values/` and `res/values-bn/`.
-- **Theme & Display Currency** (`screens/settings`)
-  - **Theme Selector:** Light Mode, Dark Mode, or System Default.
-  - **Display-Only Currency Selector:** `BDT (৳)` (default), `USD ($)`, `EUR (€)`, `GBP (£)`, `INR (₹)`. Changing display currency updates symbols without altering or recalculating saved transaction amounts or stored currency codes.
-- **Centralized Data Export & Import** (`Settings → Data Management`)
-  - Uses Android Storage Access Framework (`CreateDocument` / `OpenDocument`) — no broad storage permissions required.
-  - Supports **JSON** (structured backup) and **CSV** (UTF-8 with BOM for বাংলা text compatibility).
-  - Safe import flow: file validation, live record preview, duplicate detection, and conflict resolution (`Skip duplicates`, `Replace matching`, or `Import new only`).
+### 2. Task Manager (`screens/tools/task_manager`)
+- Offline Room-backed task storage (`TaskEntity` / `TaskDao`).
+- Date bucketing (`TaskDateBucketer`), task creation, editing, completion toggling, and live summary integration on the Home Dashboard.
 
-### Planned / Placeholder Modules
+### 3. Flip Clock — Phase 1 (`screens/tools/flip_clock`)
+- **Single-Row Landscape Desk Clock:** Centered mechanical split-flap clock with one card per digit and a crisp horizontal split seam at the exact midpoint of each card.
+- **3D Split-Flap Animation:** Upper and lower halves align pixel-for-pixel and animate only when a digit actually changes.
+- **Large Digits & 3 Font Styles:** Bold, card-filling digits calibrated per typeface so text stays centered and inside every card:
+  - `Roboto Bold / Inter Black` (default)
+  - `Arial Black / Helvetica Neue Bold` (bundled `archivo_black.ttf`)
+  - `Oswald / Bebas Neue` (bundled `bebas_neue.ttf`)
+- **Pinch-to-Zoom:** Two-finger pinch outward to zoom in and inward to zoom out, scaling cards, digits, and spacing proportionally while staying centered and within screen boundaries.
+- **AM/PM Inside Minute Card:** Small `AM`/`PM` text placed in the top-right corner of the minute ones card in 12-hour mode (clear of the digit and center seam), and completely hidden in 24-hour mode.
+- **Top Status Info:** Live Date & Day at top-left and custom live Battery icon, percentage, and charging indicator at top-right.
+- **Global Theme Consistency:** Uses the app's global Material 3 Dark and Light `ColorScheme` (no hardcoded pure black dark background, and clear card borders + middle seam in Light Mode).
+- **Controls & Android System Behavior:** Tap screen to show/hide Back and Settings buttons (auto-hides after inactivity), 12h/24h format toggle, Show Seconds toggle, Font Style selector (persisted in DataStore), landscape lock, immersive full-screen mode, keep-screen-on, and clean restoration on exit.
 
-The architecture and dashboard cards are already scaffolded for four additional tools (currently displaying preview/UI state only):
+### 4. Home Dashboard, Navigation, Settings & Backup
+- **Customizable Home Dashboard** (`screens/home`): Reorder, show/hide, or reset dashboard cards (`CustomizeDashboardSheet`), saved in DataStore.
+- **Pinned Tool Shortcuts Bar** (`components/PinnedToolsBar.kt`): Pin 0, 1, or 2 quick-access tools above the bottom bar (defaults to Income & Expense and Task Manager).
+- **Bilingual Support** (`core/localization`): Live switching between **English** (`en`) and **বাংলা** (`bn`) from Settings.
+- **Theme & Display Currency** (`screens/settings`): Light, Dark, or System theme, plus display-only currency selector (`BDT ৳`, `USD $`, `EUR €`, `GBP £`, `INR ₹`).
+- **Local Backup & Restore** (`Settings → Data Management`): JSON and CSV (UTF-8 with BOM) export/import using Android Storage Access Framework (`CreateDocument` / `OpenDocument`) with validation and duplicate conflict handling.
 
-- `habit_tracker` — Habit Tracker
-- `clock_tools` — Clock, Stopwatch & Focus Timer
-- `water_reminder` — Water Reminder & Quiet Hours
-- `shorts_blocker` — Shorts & Reels Blocker
+---
+
+## What Is Working & Verified
+
+- **App Build:** Debug compilation (`./gradlew :app:assembleDebug`) succeeds cleanly.
+- **JVM Unit Tests:** Pure-JVM unit tests pass, including:
+  - `FlipClockLogicTest` (time formatting, midnight/timezone ticks, battery parsing, split-panel geometry, font style sizing, global theme palette, pinch-zoom clamping, and in-card AM/PM clearance)
+  - `TaskManagerLogicTest`
+  - `FinancialSystemUpgradeTest`
+  - `TransactionCrudAndBalanceTest`
+  - `ExportImportAndPreferencesTest`
+  - `DashboardAndPinPersistenceTest`
+  - `ExampleUnitTest`
+- **Not Verified on Real Hardware:** Because this build environment has no live Android emulator or physical device, on-device visual rendering, touch/pinch gestures, real battery broadcasts, and screen orientation transitions have not been manually tested on a phone yet.
+- **Known Test Environment Limit:** `ExampleRobolectricTest` requires downloading Android SDK 36 Robolectric jars, which is unavailable offline in this container.
+
+---
+
+## What We Didn't Do Yet (Not Implemented / Planned)
+
+- **Flip Clock Future Phases:**
+  - Countdown Timer (not implemented yet)
+  - Stopwatch (not implemented yet)
+  - Swipe navigation between clock modes (not implemented yet)
+- **Upcoming Tools** (listed in `ToolsUiState.kt` with `isImplemented = false`):
+  - **Habit Tracker** (`HABIT_TRACKER`)
+  - **Water Reminder** (`WATER_REMINDER`)
+  - **Shorts & Reels Blocker** (`SHORTS_BLOCKER`)
+- **Cloud Sync & Accounts:** Not implemented — all data stays strictly offline on the device.
+- **Prebuilt APK in Repo:** Copied APK files (`APK_DOWNLOAD/app-debug.apk` and `.build-outputs/app-debug.apk`) were removed on request. You can generate a fresh APK anytime using Gradle.
 
 ---
 
@@ -49,16 +76,16 @@ The architecture and dashboard cards are already scaffolded for four additional 
 
 | Category | Technology |
 | :--- | :--- |
-| Language | Kotlin (`2.4.21`) |
-| UI Toolkit | Jetpack Compose + Material Design 3 (`Compose BOM 2024.09.00`) |
+| Language | Kotlin |
+| UI Toolkit | Jetpack Compose + Material Design 3 |
 | Architecture | MVVM + Repository Pattern (`ViewModel`, `StateFlow`) |
-| Local Database | Room (`2.7.0`) with KSP (`2.3.14`) |
-| Preferences Storage | Jetpack DataStore Preferences (`1.1.7`) |
-| Async & Concurrency | Kotlin Coroutines & Flow (`1.10.2`) |
-| JSON Serialization | Moshi (`1.15.2`) |
-| Build System | Android Gradle Plugin (`9.1.1`) with Version Catalog (`libs.versions.toml`) |
+| Local Database | Room (`AppDatabase` v3) with KSP |
+| Preferences Storage | Jetpack DataStore Preferences |
+| Async & Concurrency | Kotlin Coroutines & Flow |
+| JSON Serialization | Moshi |
+| Build System | Gradle Kotlin DSL with Version Catalog (`gradle/libs.versions.toml`) |
 | SDK Levels | `minSdk 24` · `targetSdk 36` · `compileSdk 36` |
-| Testing | JUnit 4, Kotlinx Coroutines Test, Robolectric (`4.16.1`) |
+| Testing | JUnit 4, Kotlinx Coroutines Test, Robolectric |
 
 ---
 
@@ -66,82 +93,62 @@ The architecture and dashboard cards are already scaffolded for four additional 
 
 ```text
 MYDAILY/
-├── gradle/libs.versions.toml             # Centralized dependency & plugin catalog
+├── gradle/libs.versions.toml             # Dependency & plugin catalog
 └── app/src/main/
     ├── AndroidManifest.xml
     ├── res/
-    │   ├── values/strings.xml            # English resources
-    │   └── values-bn/strings.xml         # Bangla (বাংলা) resources
+    │   ├── font/                         # Bundled clock fonts (archivo_black.ttf, bebas_neue.ttf)
+    │   ├── values/strings.xml            # English strings
+    │   └── values-bn/strings.xml         # Bangla (বাংলা) strings
     └── java/com/example/
         ├── MainActivity.kt               # Edge-to-edge host + DataStore startup gate
-        ├── components/                   # Shared bottom bar, pinned bar, cards, headers
+        ├── components/                   # Bottom bar, pinned tools bar, shared cards
         ├── core/
-        │   ├── currency/                 # Display currency definitions & formatting
-        │   ├── data/
-        │   │   ├── database/             # Room database, DAO, entity
-        │   │   ├── export/               # JSON & CSV exporters
-        │   │   ├── importdata/           # JSON & CSV importers
-        │   │   ├── models/               # Data models
-        │   │   ├── preferences/          # UserPreferencesRepository (DataStore)
-        │   │   ├── repositories/         # TransactionRepository & data source
-        │   │   └── validation/           # Import/backup validation & conflict rules
+        │   ├── currency/                 # Display currency formatting
+        │   ├── data/                     # Room database, migrations, DAOs, repositories, export/import, preferences
         │   └── localization/             # Runtime EN/BN locale provider
         ├── navigation/
         │   └── AppNavigation.kt          # Tab routing & tool navigation
-        ├── previews/                     # Jetpack Compose @Preview suites
         ├── screens/
-        │   ├── home/                     # Home Dashboard UI, state, ViewModel, cards
-        │   ├── settings/                 # Settings UI, DataManagementViewModel, sheets
+        │   ├── home/                     # Home Dashboard UI, state, ViewModel, customizable cards
+        │   ├── settings/                 # Settings UI & DataManagementViewModel
         │   └── tools/
         │       ├── ToolsScreen.kt
         │       ├── ToolsUiState.kt       # MydailyToolId & tool metadata
-        │       ├── income_expense/       # Income & Expense Tracker + Due rules
-        │       ├── habit_tracker/        # Upcoming module
-        │       ├── clock_tools/          # Upcoming module
-        │       ├── water_reminder/       # Upcoming module
-        │       └── shorts_blocker/       # Upcoming module
+        │       ├── income_expense/       # Income & Expense Tracker (implemented)
+        │       ├── task_manager/         # Task Manager (implemented)
+        │       └── flip_clock/           # Flip Clock Phase 1 (implemented)
         └── theme/                        # Color, Typography, Dimensions, Theme
 ```
 
 ---
 
-## Getting Started
+## Build & Test Commands
 
-### Prerequisites
+Build the debug APK:
 
-- **Android Studio** (supporting AGP `9.1.1` and JDK `11`+)
-- **Android SDK 36** installed
+```bash
+./gradlew :app:assembleDebug
+```
 
-### Build & Run
+The built APK is generated at:
+`app/build/outputs/apk/debug/app-debug.apk`
 
-1. Clone the repository:
-   ```bash
-   git clone <your-repo-url>
-   cd MYDAILY
-   ```
-2. Open the project in Android Studio and let Gradle sync, or build from the command line:
-   ```bash
-   ./gradlew :app:assembleDebug
-   ```
-   *(If running in an environment where global `gradle` is used instead of the wrapper, run `gradle :app:assembleDebug`.)*
-
-3. Install on a connected device or emulator, or locate the built APK at:
-   `app/build/outputs/apk/debug/app-debug.apk`
-
-### Running Tests
-
-Run the local JVM unit test suites:
+Run the local JVM unit tests:
 
 ```bash
 ./gradlew :app:testDebugUnitTest \
-  --tests "com.example.ExampleUnitTest" \
+  --tests "com.example.FlipClockLogicTest" \
+  --tests "com.example.TaskManagerLogicTest" \
+  --tests "com.example.FinancialSystemUpgradeTest" \
   --tests "com.example.TransactionCrudAndBalanceTest" \
   --tests "com.example.ExportImportAndPreferencesTest" \
-  --tests "com.example.DashboardAndPinPersistenceTest"
+  --tests "com.example.DashboardAndPinPersistenceTest" \
+  --tests "com.example.ExampleUnitTest"
 ```
 
 ---
 
 ## Privacy & Permissions
 
-MYDAILY works offline for its core money tracking, dashboard customization, and backup features without requiring broad storage permissions (`READ_EXTERNAL_STORAGE`) or mandatory cloud accounts—backups are explicitly saved/restored by the user through the Android file picker.
+MYDAILY runs offline without requiring cloud accounts or broad storage permissions (`READ_EXTERNAL_STORAGE`). Backups are exported and imported only when the user picks a file using Android's system file picker.
