@@ -254,6 +254,19 @@ object DatabaseMigrations {
         }
     }
 
+    val MIGRATION_3_5 = object : Migration(3, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // Schema matches v3 tables; preserve all existing records untouched.
+        }
+    }
+
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // Clean up temporary bokeya_records table from prior v4 preview without touching any existing user records.
+            db.execSQL("DROP TABLE IF EXISTS `bokeya_records`")
+        }
+    }
+
     fun seedDefaultsSql(db: SupportSQLiteDatabase, now: Long = System.currentTimeMillis()) {
         db.execSQL(
             """

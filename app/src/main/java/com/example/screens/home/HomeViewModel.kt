@@ -86,18 +86,21 @@ class HomeViewModel(
                 ?: currencyFlow.distinctUntilChanged()
 
             combine(
-                transactionRepository.observeAll(),
-                transactionRepository.observeAccounts(),
-                transactionRepository.observeReceivables(),
-                transactionRepository.observePayables(),
+                combine(
+                    transactionRepository.observeAll(),
+                    transactionRepository.observeAccounts(),
+                    transactionRepository.observeReceivables(),
+                    transactionRepository.observePayables()
+                ) { transactions, accounts, receivables, payables ->
+                    TransactionFilterEngine.calculateSummary(
+                        transactions = transactions,
+                        accounts = accounts,
+                        receivables = receivables,
+                        payables = payables
+                    )
+                },
                 effectiveCurrencyFlow
-            ) { transactions, accounts, receivables, payables, currency ->
-                val summary = TransactionFilterEngine.calculateSummary(
-                    transactions = transactions,
-                    accounts = accounts,
-                    receivables = receivables,
-                    payables = payables
-                )
+            ) { summary, currency ->
                 summary to currency
             }.onEach { (summary, currency) ->
                 _uiState.update { state ->

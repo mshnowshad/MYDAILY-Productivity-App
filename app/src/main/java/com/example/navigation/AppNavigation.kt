@@ -176,7 +176,37 @@ fun AppNavigation(
             onToggleCategoryArchive = incomeExpenseViewModel::setCategoryArchived,
             onDeleteOrReassignCategory = incomeExpenseViewModel::deleteOrReassignCategory,
             getCategoryUsageCount = incomeExpenseViewModel::getCategoryUsageCount,
-            onConsumeFeedback = incomeExpenseViewModel::consumeFeedback
+            onConsumeFeedback = incomeExpenseViewModel::consumeFeedback,
+            onAddBorrowWithExpenseOption = { amountPaisa, note, dateMillis, accountId, personId, personName, addToExpense ->
+                incomeExpenseViewModel.addTransaction(
+                    type = com.example.screens.tools.income_expense.TransactionType.BORROW,
+                    amountPaisa = amountPaisa,
+                    categoryKey = "",
+                    customCategoryName = null,
+                    note = note,
+                    transactionDateMillis = dateMillis,
+                    currency = selectedCurrency,
+                    accountId = accountId,
+                    personId = personId,
+                    personName = personName,
+                    addToExpense = addToExpense
+                )
+            },
+            onUpdateBorrowWithExpenseOption = { original, amountPaisa, note, dateMillis, accountId, personId, personName, addToExpense ->
+                incomeExpenseViewModel.updateTransaction(
+                    original = original,
+                    type = com.example.screens.tools.income_expense.TransactionType.BORROW,
+                    amountPaisa = amountPaisa,
+                    categoryKey = "",
+                    customCategoryName = null,
+                    note = note,
+                    transactionDateMillis = dateMillis,
+                    accountId = accountId,
+                    personId = personId,
+                    personName = personName,
+                    addToExpense = addToExpense
+                )
+            }
         )
         return
     }

@@ -65,13 +65,17 @@ class IncomeExpenseViewModel(
             repository.observePayables(),
             repository.observeSettlements()
         ) { receivables, payables, settlements ->
-            Triple(receivables, payables, settlements)
+            RepositorySnapshot(
+                receivables = receivables,
+                payables = payables,
+                settlements = settlements
+            )
         }
-    ) { base, dueTriple ->
+    ) { base, duePart ->
         base.copy(
-            receivables = dueTriple.first,
-            payables = dueTriple.second,
-            settlements = dueTriple.third
+            receivables = duePart.receivables,
+            payables = duePart.payables,
+            settlements = duePart.settlements
         )
     }
 
@@ -142,7 +146,8 @@ class IncomeExpenseViewModel(
         currency: AppCurrency = AppCurrency.BDT,
         accountId: String = DatabaseMigrations.DEFAULT_ACCOUNT_ID,
         personId: String? = null,
-        personName: String? = null
+        personName: String? = null,
+        addToExpense: Boolean = false
     ) {
         viewModelScope.launch {
             val result = repository.createTransaction(
@@ -155,7 +160,8 @@ class IncomeExpenseViewModel(
                 currency = currency,
                 accountId = accountId,
                 personId = personId,
-                personName = personName
+                personName = personName,
+                addToExpense = addToExpense
             )
             if (result is FinancialActionResult.Error) {
                 feedbackErrorState.value = result
@@ -173,7 +179,8 @@ class IncomeExpenseViewModel(
         transactionDateMillis: Long,
         accountId: String = original.accountId,
         personId: String? = original.personId,
-        personName: String? = null
+        personName: String? = null,
+        addToExpense: Boolean? = null
     ) {
         viewModelScope.launch {
             val result = repository.editTransaction(
@@ -186,7 +193,8 @@ class IncomeExpenseViewModel(
                 transactionDateMillis = transactionDateMillis,
                 accountId = accountId,
                 personId = personId,
-                personName = personName
+                personName = personName,
+                addToExpense = addToExpense
             )
             if (result is FinancialActionResult.Error) {
                 feedbackErrorState.value = result

@@ -41,6 +41,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -102,7 +103,20 @@ fun TransactionFormSheet(
     categories: List<CategoryUiItem> = emptyList(),
     persons: List<PersonUiItem> = emptyList(),
     accounts: List<AccountUiItem> = emptyList(),
-    onOpenCategoryManager: ((TransactionType) -> Unit)? = null
+    onOpenCategoryManager: ((TransactionType) -> Unit)? = null,
+    initialAddToExpense: Boolean = false,
+    onSubmitWithOptions: ((
+        type: TransactionType,
+        amountPaisa: Long,
+        categoryKey: String,
+        customCategoryName: String?,
+        note: String,
+        transactionDateMillis: Long,
+        accountId: String,
+        personId: String?,
+        personName: String?,
+        addToExpense: Boolean
+    ) -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -121,6 +135,8 @@ fun TransactionFormSheet(
                 persons = persons,
                 accounts = accounts,
                 onOpenCategoryManager = onOpenCategoryManager,
+                initialAddToExpense = initialAddToExpense,
+                onSubmitWithOptions = onSubmitWithOptions,
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
@@ -153,7 +169,20 @@ fun TransactionFormContent(
     categories: List<CategoryUiItem> = emptyList(),
     persons: List<PersonUiItem> = emptyList(),
     accounts: List<AccountUiItem> = emptyList(),
-    onOpenCategoryManager: ((TransactionType) -> Unit)? = null
+    onOpenCategoryManager: ((TransactionType) -> Unit)? = null,
+    initialAddToExpense: Boolean = false,
+    onSubmitWithOptions: ((
+        type: TransactionType,
+        amountPaisa: Long,
+        categoryKey: String,
+        customCategoryName: String?,
+        note: String,
+        transactionDateMillis: Long,
+        accountId: String,
+        personId: String?,
+        personName: String?,
+        addToExpense: Boolean
+    ) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val language = LocalAppLanguage.current
@@ -231,6 +260,10 @@ fun TransactionFormContent(
     var amountError by remember { mutableStateOf(false) }
     var categoryError by remember { mutableStateOf(false) }
     var personError by remember { mutableStateOf(false) }
+    var addToExpense by remember(editingItem, initialAddToExpense) {
+        mutableStateOf(if (editingItem != null) initialAddToExpense else false)
+    }
+    var hasSubmitted by remember(editingItem) { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
 
     val formattedDate = remember(selectedDateMillis, language) {
@@ -279,6 +312,7 @@ fun TransactionFormContent(
                                 it.type == TransactionType.EXPENSE && !it.isArchived
                             }?.id.orEmpty()
                             categoryError = false
+                            addToExpense = false
                         }
                     },
                     testTag = "ie_type_expense_chip",
@@ -297,6 +331,7 @@ fun TransactionFormContent(
                                 it.type == TransactionType.INCOME && !it.isArchived
                             }?.id.orEmpty()
                             categoryError = false
+                            addToExpense = false
                         }
                     },
                     testTag = "ie_type_income_chip",
@@ -332,6 +367,7 @@ fun TransactionFormContent(
                     onClick = {
                         selectedType = TransactionType.LEND
                         categoryError = false
+                        addToExpense = false
                     },
                     testTag = "ie_type_lend_chip",
                     modifier = Modifier.weight(1f)
@@ -592,6 +628,28 @@ fun TransactionFormContent(
             )
         }
 
+        if (selectedType == TransactionType.BORROW) {
+            Spacer(modifier = Modifier.height(MydailySpacing.md))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MydailyDimensions.minTouchTarget),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(R.string.ie_borrow_add_to_expense),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Switch(
+                    checked = addToExpense,
+                    onCheckedChange = { addToExpense = it },
+                    modifier = Modifier.testTag("ie_borrow_add_to_expense_switch")
+                )
+            }
+        }
+
         Spacer(modifier = Modifier.height(MydailySpacing.xl))
 
         // 5. Save Button
@@ -610,7 +668,9 @@ fun TransactionFormContent(
                 Text(stringResource(R.string.ie_cancel_button))
             }
             Button(
+                enabled = !hasSubmitted,
                 onClick = {
+                    if (hasSubmitted) return@Button
                     val parsedPaisa = CurrencyFormatter.parseToPaisa(amountText)
                     val trimmedCustom = customCategoryText.trim()
                     val isCustom = selectedType.requiresCategory && selectedCategoryKey == CUSTOM_CATEGORY_KEY
@@ -629,23 +689,40 @@ fun TransactionFormContent(
                     if (!validPerson) personError = true
 
                     if (parsedPaisa != null && validCategory && validPerson) {
+                        hasSubmitted = true
                         val finalKey = when {
                             !selectedType.requiresCategory -> ""
                             isCustom -> trimmedCustom
                             else -> selectedCategoryKey
                         }
                         val finalCustom = if (isCustom) trimmedCustom else null
-                        onSubmit(
-                            selectedType,
-                            parsedPaisa,
-                            finalKey,
-                            finalCustom,
-                            noteText.trim(),
-                            selectedDateMillis,
-                            selectedAccountId,
-                            selectedPersonId,
-                            trimmedPerson.ifEmpty { null }
-                        )
+                        val shouldAddToExpense = selectedType == TransactionType.BORROW && addToExpense
+                        if (onSubmitWithOptions != null) {
+                            onSubmitWithOptions(
+                                selectedType,
+                                parsedPaisa,
+                                finalKey,
+                                finalCustom,
+                                noteText.trim(),
+                                selectedDateMillis,
+                                selectedAccountId,
+                                selectedPersonId,
+                                trimmedPerson.ifEmpty { null },
+                                shouldAddToExpense
+                            )
+                        } else {
+                            onSubmit(
+                                selectedType,
+                                parsedPaisa,
+                                finalKey,
+                                finalCustom,
+                                noteText.trim(),
+                                selectedDateMillis,
+                                selectedAccountId,
+                                selectedPersonId,
+                                trimmedPerson.ifEmpty { null }
+                            )
+                        }
                     }
                 },
                 shape = CircleShape,

@@ -161,6 +161,12 @@
     <string name="ie_entry_count_format">%1$dটি হিসাব</string>
     <string name="ie_search_placeholder">নোট, ব্যক্তি বা ক্যাটাগরি দিয়ে খুঁজুন…</string>
     <string name="ie_clear_search_cd">সার্চ মুছুন</string>
+    <string name="ie_search_open_cd">সার্চ খুলুন</string>
+    <string name="ie_search_close_cd">সার্চ বন্ধ করুন</string>
+    <string name="ie_filters_button">ফিল্টার</string>
+    <string name="ie_filters_button_active_format">ফিল্টার (%1$d)</string>
+    <string name="ie_filters_expand_cd">তারিখ ও ক্যাটাগরি ফিল্টার দেখান</string>
+    <string name="ie_filters_collapse_cd">তারিখ ও ক্যাটাগরি ফিল্টার লুকান</string>
 
     <string name="ie_history_all">সব</string>
     <string name="ie_history_income">আয়</string>
@@ -455,4 +461,5 @@
     <string name="preview_click_feedback_format">%1$s স্ক্রিন পরবর্তী রিভিউ ধাপে ডিজাইন করা হবে।</string>
     <string name="preview_focus_shortcut_feedback">২৫ মিনিটের ফোকাস টাইমার শর্টকাটে ট্যাপ করা হয়েছে (স্ক্রিন ডিজাইন আসছে)।</string>
     <string name="preview_setting_feedback_format">%1$s সাব-স্ক্রিন পরবর্তী রিভিউ ধাপে ডিজাইন করা হবে।</string>
+    <string name="ie_borrow_add_to_expense">খরচে যোগ করুন</string>
 </resources>

@@ -87,7 +87,8 @@ interface TransactionDataSource {
         currency: AppCurrency = AppCurrency.BDT,
         accountId: String = DatabaseMigrations.DEFAULT_ACCOUNT_ID,
         personId: String? = null,
-        personName: String? = null
+        personName: String? = null,
+        addToExpense: Boolean = false
     ): FinancialActionResult<TransactionUiItem> {
         val created = addTransaction(
             type = type,
@@ -111,7 +112,8 @@ interface TransactionDataSource {
         transactionDateMillis: Long,
         accountId: String = DatabaseMigrations.DEFAULT_ACCOUNT_ID,
         personId: String? = null,
-        personName: String? = null
+        personName: String? = null,
+        addToExpense: Boolean? = null
     ): FinancialActionResult<TransactionUiItem> =
         FinancialActionResult.Error(FinancialErrorReason.INVALID_OPERATION)
 
@@ -378,7 +380,8 @@ class TransactionRepository(
         currency: AppCurrency,
         accountId: String,
         personId: String?,
-        personName: String?
+        personName: String?,
+        addToExpense: Boolean
     ): FinancialActionResult<TransactionUiItem> {
         if (amountPaisa <= 0L) {
             return FinancialActionResult.Error(FinancialErrorReason.INVALID_AMOUNT)
@@ -460,6 +463,28 @@ class TransactionRepository(
                     )
                     payableDao?.upsert(payable)
                     dao.insert(tx.toEntity())
+                    if (addToExpense) {
+                        val linkedExpenseId = linkedExpenseIdForBorrow(txId)
+                        if (dao.getById(linkedExpenseId) == null) {
+                            val linkedExpense = TransactionEntity(
+                                id = linkedExpenseId,
+                                type = TransactionType.EXPENSE.name,
+                                amountPaisa = amountPaisa,
+                                currencyCode = currency.code,
+                                categoryKey = TransactionCategoryPreset.OTHER_EXPENSE.key,
+                                customCategoryName = null,
+                                note = trimmedNote,
+                                transactionDateMillis = transactionDateMillis,
+                                createdAt = now,
+                                updatedAt = now,
+                                accountId = resolvedAccountId,
+                                personId = resolvedPerson.id,
+                                relatedDueId = payableId,
+                                relatedSettlementId = null
+                            )
+                            dao.insert(linkedExpense)
+                        }
+                    }
                     FinancialActionResult.Success(tx)
                 }
 
@@ -671,7 +696,8 @@ class TransactionRepository(
         transactionDateMillis: Long,
         accountId: String,
         personId: String?,
-        personName: String?
+        personName: String?,
+        addToExpense: Boolean?
     ): FinancialActionResult<TransactionUiItem> {
         if (amountPaisa <= 0L) {
             return FinancialActionResult.Error(FinancialErrorReason.INVALID_AMOUNT)
@@ -798,6 +824,51 @@ class TransactionRepository(
                     )
                     pDao.upsert(updatedPayable)
                     dao.update(updatedTx.toEntity())
+
+                    val linkedExpenseId = linkedExpenseIdForBorrow(existing.id)
+                    val existingLinkedExpense = dao.getById(linkedExpenseId)
+                    when {
+                        addToExpense == false -> {
+                            if (existingLinkedExpense != null) {
+                                dao.deleteById(linkedExpenseId)
+                            }
+                        }
+                        addToExpense == true || (addToExpense == null && existingLinkedExpense != null) -> {
+                            if (existingLinkedExpense != null) {
+                                dao.update(
+                                    existingLinkedExpense.copy(
+                                        amountPaisa = amountPaisa,
+                                        note = trimmedNote,
+                                        transactionDateMillis = transactionDateMillis,
+                                        accountId = resolvedAccountId,
+                                        personId = resolvedPerson.id,
+                                        relatedDueId = payable.id,
+                                        updatedAt = now
+                                    )
+                                )
+                            } else {
+                                dao.insert(
+                                    TransactionEntity(
+                                        id = linkedExpenseId,
+                                        type = TransactionType.EXPENSE.name,
+                                        amountPaisa = amountPaisa,
+                                        currencyCode = existing.currency.code,
+                                        categoryKey = TransactionCategoryPreset.OTHER_EXPENSE.key,
+                                        customCategoryName = null,
+                                        note = trimmedNote,
+                                        transactionDateMillis = transactionDateMillis,
+                                        createdAt = now,
+                                        updatedAt = now,
+                                        accountId = resolvedAccountId,
+                                        personId = resolvedPerson.id,
+                                        relatedDueId = payable.id,
+                                        relatedSettlementId = null
+                                    )
+                                )
+                            }
+                        }
+                    }
+
                     FinancialActionResult.Success(updatedTx)
                 }
 
@@ -1019,6 +1090,10 @@ class TransactionRepository(
                             )
                         }
                         pDao?.deleteById(payable.id)
+                    }
+                    val linkedExpenseId = linkedExpenseIdForBorrow(existing.id)
+                    if (dao.getById(linkedExpenseId) != null) {
+                        dao.deleteById(linkedExpenseId)
                     }
                     dao.deleteById(id)
                     FinancialActionResult.Success(Unit)
@@ -1598,6 +1673,9 @@ class TransactionRepository(
     }
 
     companion object {
+        fun linkedExpenseIdForBorrow(borrowTransactionId: String): String =
+            "expense_for_$borrowTransactionId"
+
         fun fromDatabase(db: AppDatabase, clock: () -> Long = { System.currentTimeMillis() }): TransactionRepository {
             return TransactionRepository(
                 dao = db.transactionDao(),

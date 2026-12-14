@@ -26,7 +26,7 @@ import com.example.screens.tools.task_manager.data.TaskEntity
         SettlementEntity::class,
         TaskEntity::class
     ],
-    version = 3,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -53,7 +53,9 @@ abstract class AppDatabase : RoomDatabase() {
                 )
                     .addMigrations(
                         DatabaseMigrations.MIGRATION_1_2,
-                        DatabaseMigrations.MIGRATION_2_3
+                        DatabaseMigrations.MIGRATION_2_3,
+                        DatabaseMigrations.MIGRATION_3_5,
+                        DatabaseMigrations.MIGRATION_4_5
                     )
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
