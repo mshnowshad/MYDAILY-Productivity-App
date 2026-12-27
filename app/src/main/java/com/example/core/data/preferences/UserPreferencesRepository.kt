@@ -3,6 +3,7 @@ package com.example.core.data.preferences
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -33,6 +34,8 @@ data class UserPreferencesState(
     val currency: AppCurrency = AppCurrency.BDT,
     val pinnedTools: List<MydailyToolId> = defaultPinnedTools(),
     val widgetConfigs: List<DashboardWidgetConfig> = defaultWidgetConfigs(),
+    val tasbihHapticEnabled: Boolean = true,
+    val tasbihSoundEnabled: Boolean = true,
     val isLoaded: Boolean = false
 )
 
@@ -48,6 +51,8 @@ class UserPreferencesRepository internal constructor(
         val APP_CURRENCY = stringPreferencesKey("app_currency")
         val PINNED_TOOL_IDS = stringPreferencesKey("pinned_tool_ids")
         val HOME_WIDGET_CONFIGS = stringPreferencesKey("home_widget_configs")
+        val TASBIH_HAPTIC_ENABLED = booleanPreferencesKey("tasbih_haptic_enabled")
+        val TASBIH_SOUND_ENABLED = booleanPreferencesKey("tasbih_sound_enabled")
     }
 
     val preferencesFlow: Flow<UserPreferencesState> = dataStore.data
@@ -68,12 +73,16 @@ class UserPreferencesRepository internal constructor(
                 rawValue = prefs[Keys.PINNED_TOOL_IDS]
             )
             val widgetConfigs = decodeWidgetConfigs(prefs[Keys.HOME_WIDGET_CONFIGS])
+            val tasbihHapticEnabled = prefs[Keys.TASBIH_HAPTIC_ENABLED] ?: true
+            val tasbihSoundEnabled = prefs[Keys.TASBIH_SOUND_ENABLED] ?: true
             UserPreferencesState(
                 language = language,
                 themeMode = themeMode,
                 currency = currency,
                 pinnedTools = pinnedTools,
                 widgetConfigs = widgetConfigs,
+                tasbihHapticEnabled = tasbihHapticEnabled,
+                tasbihSoundEnabled = tasbihSoundEnabled,
                 isLoaded = true
             )
         }
@@ -117,6 +126,22 @@ class UserPreferencesRepository internal constructor(
         withContext(NonCancellable) {
             dataStore.edit { prefs ->
                 prefs[Keys.HOME_WIDGET_CONFIGS] = encoded
+            }
+        }
+    }
+
+    suspend fun setTasbihHapticEnabled(enabled: Boolean) {
+        withContext(NonCancellable) {
+            dataStore.edit { prefs ->
+                prefs[Keys.TASBIH_HAPTIC_ENABLED] = enabled
+            }
+        }
+    }
+
+    suspend fun setTasbihSoundEnabled(enabled: Boolean) {
+        withContext(NonCancellable) {
+            dataStore.edit { prefs ->
+                prefs[Keys.TASBIH_SOUND_ENABLED] = enabled
             }
         }
     }

@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,10 +34,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.core.localization.LocalAppLanguage
 import com.example.screens.tools.flip_clock.data.FlipClockSettingsRepository
+import com.example.screens.tools.flip_clock.data.StopwatchStateRepository
+import com.example.screens.tools.flip_clock.data.readDeviceBootCount
 import com.example.screens.tools.flip_clock.domain.ClockFontStyle
 import com.example.screens.tools.flip_clock.domain.ClockTimeFormat
 import com.example.screens.tools.flip_clock.state.FlipClockUiState
 import com.example.screens.tools.flip_clock.state.FlipClockViewModel
+import com.example.screens.tools.flip_clock.state.StopwatchViewModel
 import com.example.screens.tools.flip_clock.system.ObserveBatteryStatusEffect
 import com.example.screens.tools.flip_clock.system.ObserveSystemTimeChangesEffect
 import com.example.screens.tools.flip_clock.system.rememberFlipClockSystemController
@@ -43,6 +49,11 @@ import com.example.screens.tools.flip_clock.ui.components.FlipClockDisplay
 import com.example.screens.tools.flip_clock.ui.components.FlipClockSettingsSheet
 import com.example.screens.tools.flip_clock.ui.components.FlipClockTopBarInfo
 import com.example.theme.MydailyTheme
+import kotlinx.coroutines.launch
+
+private const val PAGE_STOPWATCH = 0
+private const val PAGE_CLOCK = 1
+private const val PAGE_COUNT = 2
 
 /**
  * Full-Screen Digital Desk Flip Clock (Phase 1).
@@ -62,8 +73,10 @@ fun FlipClockScreen(
     val context = LocalContext.current
     val appContext = remember(context) { context.applicationContext }
     val settingsRepository = remember(appContext) { FlipClockSettingsRepository(appContext) }
+    val stopwatchRepository = remember(appContext) { StopwatchStateRepository(appContext) }
     val appLanguage = LocalAppLanguage.current
     val isDarkTheme = MydailyTheme.isDarkTheme
+    val palette = rememberFlipClockPalette(isDarkTheme = isDarkTheme)
 
     val viewModel: FlipClockViewModel = viewModel(
         factory = FlipClockViewModel.factory(
@@ -71,13 +84,28 @@ fun FlipClockScreen(
             localeProvider = { appLanguage.locale }
         )
     )
+    val stopwatchViewModel: StopwatchViewModel = viewModel(
+        factory = StopwatchViewModel.factory(
+            stateRepository = stopwatchRepository,
+            bootCountProvider = { readDeviceBootCount(appContext) }
+        )
+    )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val stopwatchUiState by stopwatchViewModel.uiState.collectAsStateWithLifecycle()
+
+    // Page 0 = Stopwatch, Page 1 = Clock (default).
+    // Swiping RIGHT on Clock slides smoothly to Stopwatch; swiping LEFT returns to Clock.
+    val pagerState = rememberPagerState(
+        initialPage = PAGE_CLOCK,
+        pageCount = { PAGE_COUNT }
+    )
+    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(appLanguage) {
         viewModel.updateLocale(appLanguage.locale)
     }
 
-    // Android system integration: Landscape + Immersive + Keep Screen Awake
+    // Android system integration: Landscape + Immersive + Keep Screen Awake (shared by both pages)
     val systemController = rememberFlipClockSystemController(isDarkTheme = isDarkTheme)
 
     LaunchedEffect(uiState.isSettingsSheetOpen) {
@@ -91,8 +119,14 @@ fun FlipClockScreen(
         onBatteryStatusChanged = viewModel::onBatteryStatusChanged
     )
     ObserveSystemTimeChangesEffect(
-        onTimeOrZoneChanged = viewModel::syncNow,
-        onActiveStateChanged = viewModel::setClockActive
+        onTimeOrZoneChanged = {
+            viewModel.syncNow()
+            stopwatchViewModel.syncNow()
+        },
+        onActiveStateChanged = { active ->
+            viewModel.setClockActive(active)
+            stopwatchViewModel.setTickerActive(active)
+        }
     )
 
     // Unified safe exit used by both Back button and Android system Back Gesture
@@ -105,25 +139,57 @@ fun FlipClockScreen(
     }
 
     BackHandler(enabled = true) {
-        if (uiState.isSettingsSheetOpen) {
-            viewModel.onDismissSettings()
-        } else {
-            performSafeExit()
+        when {
+            uiState.isSettingsSheetOpen -> viewModel.onDismissSettings()
+            pagerState.currentPage == PAGE_STOPWATCH -> {
+                coroutineScope.launch {
+                    pagerState.animateScrollToPage(PAGE_CLOCK)
+                }
+            }
+            else -> performSafeExit()
         }
     }
 
-    FlipClockContent(
-        uiState = uiState,
-        isDarkTheme = isDarkTheme,
-        onScreenTapped = viewModel::onScreenTapped,
-        onBackClick = performSafeExit,
-        onOpenSettings = viewModel::onOpenSettings,
-        onDismissSettings = viewModel::onDismissSettings,
-        onSelectTimeFormat = viewModel::onSelectTimeFormat,
-        onToggleShowSeconds = viewModel::onToggleShowSeconds,
-        onSelectFontStyle = viewModel::onSelectFontStyle,
+    Box(
         modifier = modifier
-    )
+            .fillMaxSize()
+            .background(palette.background)
+            .testTag("flip_clock_pager_container")
+    ) {
+        HorizontalPager(
+            state = pagerState,
+            beyondViewportPageCount = 1,
+            userScrollEnabled = !uiState.isSettingsSheetOpen,
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("flip_clock_pager")
+        ) { page ->
+            when (page) {
+                PAGE_STOPWATCH -> {
+                    FlipStopwatchContent(
+                        uiState = stopwatchUiState,
+                        fontStyle = uiState.fontStyle,
+                        palette = palette,
+                        onPrimaryActionClick = stopwatchViewModel::onPrimaryAction,
+                        onResetClick = stopwatchViewModel::onReset
+                    )
+                }
+                else -> {
+                    FlipClockContent(
+                        uiState = uiState,
+                        isDarkTheme = isDarkTheme,
+                        onScreenTapped = viewModel::onScreenTapped,
+                        onBackClick = performSafeExit,
+                        onOpenSettings = viewModel::onOpenSettings,
+                        onDismissSettings = viewModel::onDismissSettings,
+                        onSelectTimeFormat = viewModel::onSelectTimeFormat,
+                        onToggleShowSeconds = viewModel::onToggleShowSeconds,
+                        onSelectFontStyle = viewModel::onSelectFontStyle
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

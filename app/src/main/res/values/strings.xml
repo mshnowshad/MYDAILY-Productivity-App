@@ -456,10 +456,196 @@
     <string name="fc_battery_cd_format">Battery %1$d percent</string>
     <string name="fc_battery_charging_cd_format">Battery %1$d percent, charging</string>
     <string name="fc_clock_display_cd_format">Current time %1$s</string>
+    <string name="fc_stopwatch_display_cd_format">Stopwatch elapsed time %1$s</string>
+    <string name="fc_stopwatch_start">Start</string>
+    <string name="fc_stopwatch_pause">Pause</string>
+    <string name="fc_stopwatch_resume">Resume</string>
+    <string name="fc_stopwatch_reset">Reset</string>
+    <string name="fc_stopwatch_start_cd">Start stopwatch</string>
+    <string name="fc_stopwatch_pause_cd">Pause stopwatch</string>
+    <string name="fc_stopwatch_resume_cd">Resume stopwatch</string>
+    <string name="fc_stopwatch_reset_cd">Reset stopwatch</string>
 
     <!-- Preview Interaction Feedback -->
     <string name="preview_click_feedback_format">%1$s screen will be designed next in our review flow.</string>
     <string name="preview_focus_shortcut_feedback">25-minute focus timer shortcut tapped (screen design upcoming).</string>
     <string name="preview_setting_feedback_format">%1$s sub-screen will be designed in the next review steps.</string>
     <string name="ie_borrow_add_to_expense">Add to Expense</string>
+
+    <!-- Tasbih Tool Entry & Dashboard -->
+    <string name="tool_tasbih_name">Tasbih</string>
+    <string name="tool_tasbih_short">Tasbih</string>
+    <string name="tool_tasbih_subtitle">Dhikr counter &amp; daily goals</string>
+    <string name="tasbih_tool_badge_counts_format">%1$d counts today</string>
+    <string name="tasbih_tool_badge_ready">Ready</string>
+
+    <string name="tasbih_dashboard_title">Tasbih</string>
+    <string name="tasbih_back_cd">Go back</string>
+    <string name="tasbih_history_cd">Open Tasbih history</string>
+    <string name="tasbih_settings_cd">Open Tasbih settings</string>
+
+    <string name="tasbih_overview_title">Today\'s Overview</string>
+    <string name="tasbih_overview_counts_label">Counts Today</string>
+    <string name="tasbih_overview_completed_label">Completed</string>
+    <string name="tasbih_overview_sessions_label">Sessions</string>
+    <string name="tasbih_overview_active_badge_format">Active: %1$d</string>
+    <string name="tasbih_overview_percent_format">%1$d%% done</string>
+
+    <string name="tasbih_search_placeholder">Search name, Arabic or meaning…</string>
+    <string name="tasbih_search_clear_cd">Clear search</string>
+
+    <string name="tasbih_section_favorites">Favorites</string>
+    <string name="tasbih_section_all">My Tasbih</string>
+
+    <string name="tasbih_today_progress_format">Today: %1$d</string>
+    <string name="tasbih_active_progress_format">Active: %1$d / %2$d</string>
+    <string name="tasbih_action_continue">Continue</string>
+    <string name="tasbih_add_fab_label">New Tasbih</string>
+
+    <string name="tasbih_favorite_add_cd">Add %1$s to favorites</string>
+    <string name="tasbih_favorite_remove_cd">Remove %1$s from favorites</string>
+    <string name="tasbih_edit_cd">Edit %1$s</string>
+
+    <string name="tasbih_loading_label">Loading Tasbih…</string>
+    <string name="tasbih_error_title">Could not load Tasbih</string>
+    <string name="tasbih_retry_button">Retry</string>
+    <string name="tasbih_empty_search_title">No matching Tasbih</string>
+    <string name="tasbih_empty_search_body">Try another name, Arabic word, or meaning.</string>
+    <string name="tasbih_empty_list_title">No Tasbih yet</string>
+    <string name="tasbih_empty_list_body">Tap New Tasbih to add your own dhikr.</string>
+
+    <!-- Create / Edit Tasbih Sheet -->
+    <string name="tasbih_form_create_title">Create Custom Tasbih</string>
+    <string name="tasbih_form_edit_title">Edit Tasbih</string>
+    <string name="tasbih_form_name_label">Name *</string>
+    <string name="tasbih_form_name_placeholder">e.g. Morning Wird</string>
+    <string name="tasbih_form_arabic_label">Arabic text (optional)</string>
+    <string name="tasbih_form_arabic_placeholder">أدخل الذكر</string>
+    <string name="tasbih_form_pronunciation_label">Pronunciation (optional)</string>
+    <string name="tasbih_form_pronunciation_placeholder">Transliteration</string>
+    <string name="tasbih_form_translation_label">Translation / Meaning (optional)</string>
+    <string name="tasbih_form_translation_placeholder">Meaning of the dhikr</string>
+    <string name="tasbih_form_description_label">Description (optional)</string>
+    <string name="tasbih_form_description_placeholder">Notes or virtue</string>
+    <string name="tasbih_form_error_empty_name">Name cannot be blank.</string>
+    <string name="tasbih_form_save">Save</string>
+    <string name="tasbih_form_cancel">Cancel</string>
+    <string name="tasbih_form_reset_default">Reset to default</string>
+    <string name="tasbih_form_delete">Delete</string>
+
+    <string name="tasbih_delete_dialog_title">Delete Custom Tasbih?</string>
+    <string name="tasbih_delete_dialog_body">\"%1$s\" will be removed from your list. Past session history will be kept safely.</string>
+    <string name="tasbih_delete_confirm">Delete</string>
+
+    <!-- Quick Target Chips & Custom Target Dialog -->
+    <string name="tasbih_target_option_33">33</string>
+    <string name="tasbih_target_option_100">100</string>
+    <string name="tasbih_target_chip_custom">Custom</string>
+    <string name="tasbih_custom_target_dialog_title">Custom Target</string>
+    <string name="tasbih_custom_target_dialog_confirm">Start</string>
+    <string name="tasbih_target_custom_label">Custom count (1 – 100,000)</string>
+    <string name="tasbih_target_custom_placeholder">e.g. 50</string>
+    <string name="tasbih_target_error_empty">Please enter a target number.</string>
+    <string name="tasbih_target_error_positive_only">Enter a positive number greater than 0.</string>
+    <string name="tasbih_target_error_whole_number">Enter a whole number only (no decimals or symbols).</string>
+    <string name="tasbih_target_error_min">Target must be at least 1.</string>
+    <string name="tasbih_target_error_max">Target cannot exceed 100,000.</string>
+
+    <!-- Errors -->
+    <string name="tasbih_error_load">Could not load your Tasbih data. Please try again.</string>
+    <string name="tasbih_error_cannot_delete_preset">Preset Tasbih items cannot be deleted.</string>
+    <string name="tasbih_error_not_preset">Only preset items can be reset to default.</string>
+    <string name="tasbih_error_active_exists">An active session already exists. Continuing it instead.</string>
+    <string name="tasbih_error_generic">Something went wrong. Please try again.</string>
+
+    <!-- Counter Screen -->
+    <string name="tasbih_counter_title">Tasbih Counter</string>
+    <string name="tasbih_counter_menu_cd">More options</string>
+    <string name="tasbih_counter_menu_reset">Reset</string>
+    <string name="tasbih_counter_menu_settings">Settings</string>
+    <string name="tasbih_counter_progress_format">%1$d / %2$d</string>
+    <string name="tasbih_counter_locked_target">Locked target</string>
+    <string name="tasbih_counter_tap_hint">Tap to count</string>
+    <string name="tasbih_counter_tap_cd">Count button. Current count %1$d of %2$d. Double tap to add 1.</string>
+    <string name="tasbih_counter_read_only_cd">Session count %1$d of %2$d. Read only.</string>
+    <string name="tasbih_counter_status_active">Unfinished</string>
+    <string name="tasbih_counter_status_completed">Completed</string>
+    <string name="tasbih_counter_status_reset">Reset</string>
+    <string name="tasbih_counter_read_only_note">This session is read-only and cannot be changed.</string>
+    <string name="tasbih_counter_saving">Saving…</string>
+    <string name="tasbih_counter_saved">Saved</string>
+    <string name="tasbih_counter_save_error">Save failed</string>
+    <string name="tasbih_counter_loading">Loading session…</string>
+    <string name="tasbih_counter_not_found">Session could not be found.</string>
+
+    <string name="tasbih_counter_action_undo">Undo (-1)</string>
+    <string name="tasbih_counter_action_reset">Reset</string>
+    <string name="tasbih_counter_action_finish">Finish</string>
+    <string name="tasbih_counter_action_details">View Session Details</string>
+
+    <!-- Reset Dialog -->
+    <string name="tasbih_reset_dialog_title">Reset this session?</string>
+    <string name="tasbih_reset_dialog_body">Your current count (%1$d / %2$d) will be saved in history as Reset. A new session will start at 0 with the same target (%2$d).</string>
+    <string name="tasbih_reset_dialog_confirm">Reset</string>
+
+    <!-- Partial Finish Dialog -->
+    <string name="tasbih_finish_dialog_title">Finish early?</string>
+    <string name="tasbih_finish_dialog_body">You have counted %1$d of %2$d. Finishing now marks this session as Completed in history with your real count (%1$d / %2$d).</string>
+    <string name="tasbih_finish_dialog_confirm">Finish</string>
+
+    <!-- Completion Dialog -->
+    <string name="tasbih_complete_dialog_title">Target Reached!</string>
+    <string name="tasbih_complete_dialog_summary_format">Completed %1$d / %2$d</string>
+    <string name="tasbih_complete_dialog_body">This session is saved as Completed in your history. Counting has stopped automatically.</string>
+    <string name="tasbih_complete_action_dashboard">Finish and return to Dashboard</string>
+    <string name="tasbih_complete_action_details">View Session Details</string>
+
+    <!-- History Screen -->
+    <string name="tasbih_history_title">Tasbih History</string>
+    <string name="tasbih_history_subtitle">Daily totals and individual sessions</string>
+    <string name="tasbih_history_tab_daily">Daily</string>
+    <string name="tasbih_history_tab_sessions">Sessions</string>
+    <string name="tasbih_history_loading">Loading history…</string>
+    <string name="tasbih_history_error_title">Could not load history</string>
+    <string name="tasbih_history_empty_title">No history yet</string>
+    <string name="tasbih_history_empty_body">Start a Tasbih session and your daily counts and sessions will appear here.</string>
+    <string name="tasbih_history_today_badge">Today</string>
+    <string name="tasbih_history_session_count_one">1 session</string>
+    <string name="tasbih_history_session_count_many">%1$d sessions</string>
+    <string name="tasbih_history_date_summary_format">%1$d counts · %2$s</string>
+    <string name="tasbih_history_completed_breakdown_format">Completed: %1$d</string>
+    <string name="tasbih_history_unfinished_breakdown_format">Unfinished: %1$d</string>
+    <string name="tasbih_history_reset_breakdown_format">Reset: %1$d</string>
+    <string name="tasbih_history_all_dates_button">All dates</string>
+    <string name="tasbih_history_deleted_item_label">Removed from list</string>
+    <string name="tasbih_history_started_at_format">Started: %1$s</string>
+    <string name="tasbih_history_completed_at_format">Completed: %1$s</string>
+    <string name="tasbih_history_date_card_cd">Open sessions for %1$s</string>
+    <string name="tasbih_history_session_card_cd">Open session details for %1$s, %2$d of %3$d</string>
+
+    <!-- Session Details Screen -->
+    <string name="tasbih_details_title">Session Details</string>
+    <string name="tasbih_details_loading">Loading session details…</string>
+    <string name="tasbih_details_not_found">Session details could not be found.</string>
+    <string name="tasbih_details_section_info">Session Summary</string>
+    <string name="tasbih_details_label_status">Status</string>
+    <string name="tasbih_details_label_count">Count / Target</string>
+    <string name="tasbih_details_label_target">Locked Target</string>
+    <string name="tasbih_details_label_date">Session Date</string>
+    <string name="tasbih_details_label_started">Started At</string>
+    <string name="tasbih_details_label_completed">Completed At</string>
+    <string name="tasbih_details_label_updated">Last Updated</string>
+    <string name="tasbih_details_not_completed_yet">Not completed</string>
+    <string name="tasbih_details_partial_note">Finished early: recorded honestly as %1$d of %2$d.</string>
+    <string name="tasbih_details_deleted_note">The original Tasbih was deleted. This record is preserved using its saved snapshot.</string>
+    <string name="tasbih_details_continue_button">Continue</string>
+
+    <!-- Settings Screen -->
+    <string name="tasbih_settings_title">Tasbih Settings</string>
+    <string name="tasbih_settings_subtitle">Preferences for counting</string>
+    <string name="tasbih_settings_sound_title">Tap sound</string>
+    <string name="tasbih_settings_sound_subtitle">Soft sound on each count and when reaching target</string>
+    <string name="tasbih_settings_haptic_title">Haptic feedback</string>
+    <string name="tasbih_settings_haptic_subtitle">Gently vibrate on each count and when reaching target</string>
+    <string name="tasbih_settings_info_note">The screen stays awake automatically during counting, and colors follow your main app theme.</string>
 </resources>

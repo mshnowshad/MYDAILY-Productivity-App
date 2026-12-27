@@ -229,6 +229,11 @@ fun sampleToolCards(): List<ToolCardPreviewItem> = listOf(
         badgeTone = ToolBadgeTone.PRIMARY
     ),
     ToolCardPreviewItem(
+        id = MydailyToolId.TASBIH,
+        statusText = "",
+        badgeTone = ToolBadgeTone.PRIMARY
+    ),
+    ToolCardPreviewItem(
         id = MydailyToolId.HABIT_TRACKER,
         statusText = "",
         badgeTone = ToolBadgeTone.NEUTRAL

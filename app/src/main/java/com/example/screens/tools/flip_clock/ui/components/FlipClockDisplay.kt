@@ -97,7 +97,7 @@ fun FlipClockDisplay(
 }
 
 @Composable
-private fun DigitPairGroup(
+internal fun DigitPairGroup(
     tens: Char,
     ones: Char,
     metrics: FlipClockLayoutMetrics,
@@ -130,7 +130,7 @@ private fun DigitPairGroup(
 }
 
 @Composable
-private fun FlipClockColon(
+internal fun FlipClockColon(
     metrics: FlipClockLayoutMetrics,
     palette: FlipClockPalette
 ) {

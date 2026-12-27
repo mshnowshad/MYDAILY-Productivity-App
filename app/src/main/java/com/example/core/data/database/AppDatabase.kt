@@ -12,6 +12,11 @@ import com.example.core.data.models.PersonEntity
 import com.example.core.data.models.ReceivableEntity
 import com.example.core.data.models.SettlementEntity
 import com.example.core.data.models.TransactionEntity
+import com.example.screens.tools.tasbih.data.TasbihDao
+import com.example.screens.tools.tasbih.data.TasbihEntity
+import com.example.screens.tools.tasbih.data.TasbihPresetSeed
+import com.example.screens.tools.tasbih.data.TasbihSessionDao
+import com.example.screens.tools.tasbih.data.TasbihSessionEntity
 import com.example.screens.tools.task_manager.data.TaskDao
 import com.example.screens.tools.task_manager.data.TaskEntity
 
@@ -24,9 +29,11 @@ import com.example.screens.tools.task_manager.data.TaskEntity
         ReceivableEntity::class,
         PayableEntity::class,
         SettlementEntity::class,
-        TaskEntity::class
+        TaskEntity::class,
+        TasbihEntity::class,
+        TasbihSessionEntity::class
     ],
-    version = 5,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -39,6 +46,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun payableDao(): PayableDao
     abstract fun settlementDao(): SettlementDao
     abstract fun taskDao(): TaskDao
+    abstract fun tasbihDao(): TasbihDao
+    abstract fun tasbihSessionDao(): TasbihSessionDao
 
     companion object {
         @Volatile
@@ -55,17 +64,23 @@ abstract class AppDatabase : RoomDatabase() {
                         DatabaseMigrations.MIGRATION_1_2,
                         DatabaseMigrations.MIGRATION_2_3,
                         DatabaseMigrations.MIGRATION_3_5,
-                        DatabaseMigrations.MIGRATION_4_5
+                        DatabaseMigrations.MIGRATION_4_5,
+                        DatabaseMigrations.MIGRATION_5_6,
+                        DatabaseMigrations.MIGRATION_6_7
                     )
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)
                             DatabaseMigrations.seedDefaultsSql(db)
+                            DatabaseMigrations.ensureTasbihTriggersSql(db)
+                            TasbihPresetSeed.seedSql(db)
                         }
 
                         override fun onOpen(db: SupportSQLiteDatabase) {
                             super.onOpen(db)
                             DatabaseMigrations.seedDefaultsSql(db)
+                            DatabaseMigrations.ensureTasbihTriggersSql(db)
+                            TasbihPresetSeed.seedSql(db)
                         }
                     })
                     .build()

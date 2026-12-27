@@ -3,6 +3,7 @@ package com.example.screens.tools
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Adjust
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -60,6 +61,13 @@ enum class MydailyToolId(
         subtitleRes = R.string.tool_water_subtitle,
         icon = Icons.Outlined.WaterDrop,
         isImplemented = false
+    ),
+    TASBIH(
+        titleRes = R.string.tool_tasbih_name,
+        shortTitleRes = R.string.tool_tasbih_short,
+        subtitleRes = R.string.tool_tasbih_subtitle,
+        icon = Icons.Outlined.Adjust,
+        isImplemented = true
     )
 }
 

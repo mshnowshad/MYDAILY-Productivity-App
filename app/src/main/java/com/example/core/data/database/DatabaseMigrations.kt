@@ -2,6 +2,7 @@ package com.example.core.data.database
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.screens.tools.tasbih.data.TasbihPresetSeed
 
 object DatabaseMigrations {
 
@@ -265,6 +266,123 @@ object DatabaseMigrations {
             // Clean up temporary bokeya_records table from prior v4 preview without touching any existing user records.
             db.execSQL("DROP TABLE IF EXISTS `bokeya_records`")
         }
+    }
+
+    val MIGRATION_5_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // Existing tables and user data remain completely untouched.
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `tasbih_items` (
+                    `id` TEXT NOT NULL,
+                    `name` TEXT NOT NULL,
+                    `arabicText` TEXT,
+                    `pronunciation` TEXT,
+                    `translation` TEXT,
+                    `description` TEXT,
+                    `targetCount` INTEGER,
+                    `isCustom` INTEGER NOT NULL,
+                    `isFavorite` INTEGER NOT NULL,
+                    `isPreset` INTEGER NOT NULL,
+                    `defaultName` TEXT,
+                    `defaultArabicText` TEXT,
+                    `defaultPronunciation` TEXT,
+                    `defaultTranslation` TEXT,
+                    `defaultDescription` TEXT,
+                    `defaultTargetCount` INTEGER,
+                    `createdAt` INTEGER NOT NULL,
+                    `updatedAt` INTEGER NOT NULL,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasbih_items_isPreset` ON `tasbih_items` (`isPreset`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasbih_items_isFavorite` ON `tasbih_items` (`isFavorite`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasbih_items_name` ON `tasbih_items` (`name`)")
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `tasbih_sessions` (
+                    `id` TEXT NOT NULL,
+                    `tasbihId` TEXT,
+                    `tasbihNameSnapshot` TEXT NOT NULL,
+                    `arabicTextSnapshot` TEXT,
+                    `selectedTarget` INTEGER NOT NULL,
+                    `currentCount` INTEGER NOT NULL,
+                    `sessionDate` TEXT NOT NULL,
+                    `startedAt` INTEGER NOT NULL,
+                    `updatedAt` INTEGER NOT NULL,
+                    `completedAt` INTEGER,
+                    `status` TEXT NOT NULL,
+                    PRIMARY KEY(`id`),
+                    FOREIGN KEY(`tasbihId`) REFERENCES `tasbih_items`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasbih_sessions_tasbihId` ON `tasbih_sessions` (`tasbihId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasbih_sessions_sessionDate` ON `tasbih_sessions` (`sessionDate`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasbih_sessions_status` ON `tasbih_sessions` (`status`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasbih_sessions_tasbihId_status` ON `tasbih_sessions` (`tasbihId`, `status`)")
+
+            ensureTasbihTriggersSql(db)
+            TasbihPresetSeed.seedSql(db)
+        }
+    }
+
+    val MIGRATION_6_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `tasbih_items` ADD COLUMN `lastUsedAt` INTEGER DEFAULT NULL")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasbih_items_lastUsedAt` ON `tasbih_items` (`lastUsedAt`)")
+            // Backfill existing rows from their latest session activity without touching session rows.
+            db.execSQL(
+                """
+                UPDATE `tasbih_items`
+                SET `lastUsedAt` = (
+                    SELECT MAX(`updatedAt`)
+                    FROM `tasbih_sessions`
+                    WHERE `tasbih_sessions`.`tasbihId` = `tasbih_items`.`id`
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
+    /**
+     * Database-level triggers enforcing at most ONE ACTIVE session per non-null `tasbihId`.
+     * Triggers are used instead of a partial unique index because Room's TableInfo validator
+     * does not model SQLite partial index WHERE clauses.
+     */
+    fun ensureTasbihTriggersSql(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TRIGGER IF NOT EXISTS `trg_tasbih_sessions_one_active_insert`
+            BEFORE INSERT ON `tasbih_sessions`
+            WHEN NEW.`status` = 'ACTIVE' AND NEW.`tasbihId` IS NOT NULL
+            BEGIN
+                SELECT RAISE(ABORT, 'Tasbih already has an ACTIVE session')
+                WHERE EXISTS (
+                    SELECT 1 FROM `tasbih_sessions`
+                    WHERE `tasbihId` = NEW.`tasbihId` AND `status` = 'ACTIVE'
+                );
+            END
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TRIGGER IF NOT EXISTS `trg_tasbih_sessions_one_active_update`
+            BEFORE UPDATE ON `tasbih_sessions`
+            WHEN NEW.`status` = 'ACTIVE' AND NEW.`tasbihId` IS NOT NULL
+            BEGIN
+                SELECT RAISE(ABORT, 'Tasbih already has an ACTIVE session')
+                WHERE EXISTS (
+                    SELECT 1 FROM `tasbih_sessions`
+                    WHERE `tasbihId` = NEW.`tasbihId`
+                      AND `status` = 'ACTIVE'
+                      AND `id` != NEW.`id`
+                );
+            END
+            """.trimIndent()
+        )
     }
 
     fun seedDefaultsSql(db: SupportSQLiteDatabase, now: Long = System.currentTimeMillis()) {

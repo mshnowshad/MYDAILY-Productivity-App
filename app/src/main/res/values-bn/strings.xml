@@ -456,10 +456,196 @@
     <string name="fc_battery_cd_format">ব্যাটারি %1$d শতাংশ</string>
     <string name="fc_battery_charging_cd_format">ব্যাটারি %1$d শতাংশ, চার্জ হচ্ছে</string>
     <string name="fc_clock_display_cd_format">বর্তমান সময় %1$s</string>
+    <string name="fc_stopwatch_display_cd_format">স্টপওয়াচ সময় %1$s</string>
+    <string name="fc_stopwatch_start">শুরু</string>
+    <string name="fc_stopwatch_pause">বিরতি</string>
+    <string name="fc_stopwatch_resume">চালিয়ে যান</string>
+    <string name="fc_stopwatch_reset">রিসেট</string>
+    <string name="fc_stopwatch_start_cd">স্টপওয়াচ শুরু করুন</string>
+    <string name="fc_stopwatch_pause_cd">স্টপওয়াচ বিরতি দিন</string>
+    <string name="fc_stopwatch_resume_cd">স্টপওয়াচ চালিয়ে যান</string>
+    <string name="fc_stopwatch_reset_cd">স্টপওয়াচ রিসেট করুন</string>
 
     <!-- Preview Interaction Feedback -->
     <string name="preview_click_feedback_format">%1$s স্ক্রিন পরবর্তী রিভিউ ধাপে ডিজাইন করা হবে।</string>
     <string name="preview_focus_shortcut_feedback">২৫ মিনিটের ফোকাস টাইমার শর্টকাটে ট্যাপ করা হয়েছে (স্ক্রিন ডিজাইন আসছে)।</string>
     <string name="preview_setting_feedback_format">%1$s সাব-স্ক্রিন পরবর্তী রিভিউ ধাপে ডিজাইন করা হবে।</string>
     <string name="ie_borrow_add_to_expense">খরচে যোগ করুন</string>
+
+    <!-- Tasbih Tool Entry & Dashboard -->
+    <string name="tool_tasbih_name">তাসবিহ</string>
+    <string name="tool_tasbih_short">তাসবিহ</string>
+    <string name="tool_tasbih_subtitle">যিকির গণনা ও দৈনিক লক্ষ্য</string>
+    <string name="tasbih_tool_badge_counts_format">আজ %1$d বার</string>
+    <string name="tasbih_tool_badge_ready">প্রস্তুত</string>
+
+    <string name="tasbih_dashboard_title">তাসবিহ</string>
+    <string name="tasbih_back_cd">ফিরে যান</string>
+    <string name="tasbih_history_cd">তাসবিহ ইতিহাস দেখুন</string>
+    <string name="tasbih_settings_cd">তাসবিহ সেটিংস খুলুন</string>
+
+    <string name="tasbih_overview_title">আজকের সারসংক্ষেপ</string>
+    <string name="tasbih_overview_counts_label">আজকের গণনা</string>
+    <string name="tasbih_overview_completed_label">সম্পন্ন</string>
+    <string name="tasbih_overview_sessions_label">সেশন</string>
+    <string name="tasbih_overview_active_badge_format">চলমান: %1$d</string>
+    <string name="tasbih_overview_percent_format">%1$d%% সম্পন্ন</string>
+
+    <string name="tasbih_search_placeholder">নাম, আরবি বা অর্থ দিয়ে খুঁজুন…</string>
+    <string name="tasbih_search_clear_cd">সার্চ মুছুন</string>
+
+    <string name="tasbih_section_favorites">প্রিয় তালিকা</string>
+    <string name="tasbih_section_all">আমার তাসবিহ</string>
+
+    <string name="tasbih_today_progress_format">আজ: %1$d</string>
+    <string name="tasbih_active_progress_format">চলমান: %1$d / %2$d</string>
+    <string name="tasbih_action_continue">চালিয়ে যান</string>
+    <string name="tasbih_add_fab_label">নতুন তাসবিহ</string>
+
+    <string name="tasbih_favorite_add_cd">%1$s প্রিয় তালিকায় যোগ করুন</string>
+    <string name="tasbih_favorite_remove_cd">%1$s প্রিয় তালিকা থেকে সরান</string>
+    <string name="tasbih_edit_cd">%1$s সম্পাদনা করুন</string>
+
+    <string name="tasbih_loading_label">তাসবিহ লোড হচ্ছে…</string>
+    <string name="tasbih_error_title">তাসবিহ লোড করা যায়নি</string>
+    <string name="tasbih_retry_button">আবার চেষ্টা করুন</string>
+    <string name="tasbih_empty_search_title">কোনো তাসবিহ পাওয়া যায়নি</string>
+    <string name="tasbih_empty_search_body">অন্য নাম, আরবি শব্দ বা অর্থ লিখে খুঁজুন।</string>
+    <string name="tasbih_empty_list_title">এখনো কোনো তাসবিহ নেই</string>
+    <string name="tasbih_empty_list_body">নিজের যিকির যোগ করতে নতুন তাসবিহ ট্যাপ করুন।</string>
+
+    <!-- Create / Edit Tasbih Sheet -->
+    <string name="tasbih_form_create_title">নতুন তাসবিহ যোগ করুন</string>
+    <string name="tasbih_form_edit_title">তাসবিহ সম্পাদনা</string>
+    <string name="tasbih_form_name_label">নাম *</string>
+    <string name="tasbih_form_name_placeholder">যেমন: সকালের যিকির</string>
+    <string name="tasbih_form_arabic_label">আরবি লেখা (ঐচ্ছিক)</string>
+    <string name="tasbih_form_arabic_placeholder">أدخل الذكر</string>
+    <string name="tasbih_form_pronunciation_label">উচ্চারণ (ঐচ্ছিক)</string>
+    <string name="tasbih_form_pronunciation_placeholder">বাংলা বা ইংরেজি উচ্চারণ</string>
+    <string name="tasbih_form_translation_label">অর্থ / অনুবাদ (ঐচ্ছিক)</string>
+    <string name="tasbih_form_translation_placeholder">যিকিরের অর্থ</string>
+    <string name="tasbih_form_description_label">বিবরণ (ঐচ্ছিক)</string>
+    <string name="tasbih_form_description_placeholder">নোট বা ফজিলত</string>
+    <string name="tasbih_form_error_empty_name">নাম খালি রাখা যাবে না।</string>
+    <string name="tasbih_form_save">সংরক্ষণ</string>
+    <string name="tasbih_form_cancel">বাতিল</string>
+    <string name="tasbih_form_reset_default">ডিফল্টে ফেরান</string>
+    <string name="tasbih_form_delete">মুছে ফেলুন</string>
+
+    <string name="tasbih_delete_dialog_title">কাস্টম তাসবিহ মুছবেন?</string>
+    <string name="tasbih_delete_dialog_body">\"%1$s\" তালিকা থেকে মুছে যাবে। আগের সেশনের ইতিহাস নিরাপদে সংরক্ষিত থাকবে।</string>
+    <string name="tasbih_delete_confirm">মুছে ফেলুন</string>
+
+    <!-- Quick Target Chips & Custom Target Dialog -->
+    <string name="tasbih_target_option_33">33</string>
+    <string name="tasbih_target_option_100">100</string>
+    <string name="tasbih_target_chip_custom">কাস্টম</string>
+    <string name="tasbih_custom_target_dialog_title">কাস্টম লক্ষ্য</string>
+    <string name="tasbih_custom_target_dialog_confirm">শুরু করুন</string>
+    <string name="tasbih_target_custom_label">কাস্টম সংখ্যা (১ – ১০০,০০০)</string>
+    <string name="tasbih_target_custom_placeholder">যেমন: 50</string>
+    <string name="tasbih_target_error_empty">অনুগ্রহ করে একটি লক্ষ্য সংখ্যা লিখুন।</string>
+    <string name="tasbih_target_error_positive_only">০-এর চেয়ে বড় ধনাত্মক সংখ্যা লিখুন।</string>
+    <string name="tasbih_target_error_whole_number">শুধুমাত্র পূর্ণ সংখ্যা লিখুন (দশমিক বা চিহ্ন নয়)।</string>
+    <string name="tasbih_target_error_min">লক্ষ্য কমপক্ষে ১ হতে হবে।</string>
+    <string name="tasbih_target_error_max">লক্ষ্য ১০০,০০০-এর বেশি হতে পারবে না।</string>
+
+    <!-- Errors -->
+    <string name="tasbih_error_load">তাসবিহ তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="tasbih_error_cannot_delete_preset">ডিফল্ট তাসবিহ মুছে ফেলা যাবে না।</string>
+    <string name="tasbih_error_not_preset">শুধু ডিফল্ট তাসবিহ রিসেট করা যাবে।</string>
+    <string name="tasbih_error_active_exists">একটি চলমান সেশন ইতিমধ্যে আছে। সেটি চালু করা হচ্ছে।</string>
+    <string name="tasbih_error_generic">কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।</string>
+
+    <!-- Counter Screen -->
+    <string name="tasbih_counter_title">তাসবিহ কাউন্টার</string>
+    <string name="tasbih_counter_menu_cd">আরও অপশন</string>
+    <string name="tasbih_counter_menu_reset">রিসেট</string>
+    <string name="tasbih_counter_menu_settings">সেটিংস</string>
+    <string name="tasbih_counter_progress_format">%1$d / %2$d</string>
+    <string name="tasbih_counter_locked_target">লক করা লক্ষ্য</string>
+    <string name="tasbih_counter_tap_hint">গণনা করতে ট্যাপ করুন</string>
+    <string name="tasbih_counter_tap_cd">গণনা বাটন। বর্তমান গণনা %2$d এর মধ্যে %1$d। ১ যোগ করতে ডাবল ট্যাপ করুন।</string>
+    <string name="tasbih_counter_read_only_cd">সেশন গণনা %2$d এর মধ্যে %1$d। শুধুমাত্র দেখার জন্য।</string>
+    <string name="tasbih_counter_status_active">অসমাপ্ত</string>
+    <string name="tasbih_counter_status_completed">সম্পন্ন</string>
+    <string name="tasbih_counter_status_reset">রিসেট</string>
+    <string name="tasbih_counter_read_only_note">এই সেশনটি শুধুমাত্র দেখার জন্য; এটি পরিবর্তন করা যাবে না।</string>
+    <string name="tasbih_counter_saving">সংরক্ষণ হচ্ছে…</string>
+    <string name="tasbih_counter_saved">সংরক্ষিত</string>
+    <string name="tasbih_counter_save_error">সংরক্ষণ ব্যর্থ</string>
+    <string name="tasbih_counter_loading">সেশন লোড হচ্ছে…</string>
+    <string name="tasbih_counter_not_found">সেশনটি পাওয়া যায়নি।</string>
+
+    <string name="tasbih_counter_action_undo">আনডু (-1)</string>
+    <string name="tasbih_counter_action_reset">রিসেট</string>
+    <string name="tasbih_counter_action_finish">শেষ করুন</string>
+    <string name="tasbih_counter_action_details">সেশনের বিবরণ দেখুন</string>
+
+    <!-- Reset Dialog -->
+    <string name="tasbih_reset_dialog_title">এই সেশন রিসেট করবেন?</string>
+    <string name="tasbih_reset_dialog_body">আপনার বর্তমান গণনা (%1$d / %2$d) ইতিহাসে রিসেট হিসেবে সংরক্ষিত থাকবে। একই লক্ষ্য (%2$d) নিয়ে ০ থেকে নতুন সেশন শুরু হবে।</string>
+    <string name="tasbih_reset_dialog_confirm">রিসেট</string>
+
+    <!-- Partial Finish Dialog -->
+    <string name="tasbih_finish_dialog_title">আগেই শেষ করবেন?</string>
+    <string name="tasbih_finish_dialog_body">আপনি %2$d এর মধ্যে %1$d বার গণনা করেছেন। এখন শেষ করলে ইতিহাসে আপনার প্রকৃত গণনা (%1$d / %2$d) সহ সম্পন্ন হিসেবে সংরক্ষিত হবে।</string>
+    <string name="tasbih_finish_dialog_confirm">শেষ করুন</string>
+
+    <!-- Completion Dialog -->
+    <string name="tasbih_complete_dialog_title">লক্ষ্য পূরণ হয়েছে!</string>
+    <string name="tasbih_complete_dialog_summary_format">সম্পন্ন: %1$d / %2$d</string>
+    <string name="tasbih_complete_dialog_body">এই সেশনটি ইতিহাসে সম্পন্ন হিসেবে সংরক্ষিত হয়েছে। গণনা স্বয়ংক্রিয়ভাবে বন্ধ হয়েছে।</string>
+    <string name="tasbih_complete_action_dashboard">শেষ করে ড্যাশবোর্ডে ফিরুন</string>
+    <string name="tasbih_complete_action_details">সেশনের বিবরণ দেখুন</string>
+
+    <!-- History Screen -->
+    <string name="tasbih_history_title">তাসবিহ ইতিহাস</string>
+    <string name="tasbih_history_subtitle">দৈনিক হিসাব ও আলাদা সেশনসমূহ</string>
+    <string name="tasbih_history_tab_daily">দৈনিক</string>
+    <string name="tasbih_history_tab_sessions">সেশন</string>
+    <string name="tasbih_history_loading">ইতিহাস লোড হচ্ছে…</string>
+    <string name="tasbih_history_error_title">ইতিহাস লোড করা যায়নি</string>
+    <string name="tasbih_history_empty_title">এখনো কোনো ইতিহাস নেই</string>
+    <string name="tasbih_history_empty_body">একটি তাসবিহ সেশন শুরু করলে আপনার দৈনিক গণনা ও সেশন এখানে দেখা যাবে।</string>
+    <string name="tasbih_history_today_badge">আজ</string>
+    <string name="tasbih_history_session_count_one">১টি সেশন</string>
+    <string name="tasbih_history_session_count_many">%1$dটি সেশন</string>
+    <string name="tasbih_history_date_summary_format">%1$d বার · %2$s</string>
+    <string name="tasbih_history_completed_breakdown_format">সম্পন্ন: %1$d</string>
+    <string name="tasbih_history_unfinished_breakdown_format">অসমাপ্ত: %1$d</string>
+    <string name="tasbih_history_reset_breakdown_format">রিসেট: %1$d</string>
+    <string name="tasbih_history_all_dates_button">সব তারিখ</string>
+    <string name="tasbih_history_deleted_item_label">তালিকা থেকে মুছে ফেলা</string>
+    <string name="tasbih_history_started_at_format">শুরু: %1$s</string>
+    <string name="tasbih_history_completed_at_format">শেষ: %1$s</string>
+    <string name="tasbih_history_date_card_cd">%1$s তারিখের সেশন দেখুন</string>
+    <string name="tasbih_history_session_card_cd">%1$s এর সেশনের বিবরণ খুলুন, %3$d এর মধ্যে %2$d</string>
+
+    <!-- Session Details Screen -->
+    <string name="tasbih_details_title">সেশনের বিবরণ</string>
+    <string name="tasbih_details_loading">সেশনের বিবরণ লোড হচ্ছে…</string>
+    <string name="tasbih_details_not_found">সেশনের বিবরণ পাওয়া যায়নি।</string>
+    <string name="tasbih_details_section_info">সেশন সারসংক্ষেপ</string>
+    <string name="tasbih_details_label_status">অবস্থা</string>
+    <string name="tasbih_details_label_count">গণনা / লক্ষ্য</string>
+    <string name="tasbih_details_label_target">লক করা লক্ষ্য</string>
+    <string name="tasbih_details_label_date">তারিখ</string>
+    <string name="tasbih_details_label_started">শুরুর সময়</string>
+    <string name="tasbih_details_label_completed">শেষের সময়</string>
+    <string name="tasbih_details_label_updated">সর্বশেষ আপডেট</string>
+    <string name="tasbih_details_not_completed_yet">সম্পন্ন হয়নি</string>
+    <string name="tasbih_details_partial_note">আগেই শেষ করা হয়েছে: প্রকৃত গণনা %2$d এর মধ্যে %1$d হিসেবে সংরক্ষিত।</string>
+    <string name="tasbih_details_deleted_note">মূল তাসবিহটি মুছে ফেলা হয়েছে। সংরক্ষিত স্ন্যাপশট থেকে এই রেকর্ডটি দেখানো হচ্ছে।</string>
+    <string name="tasbih_details_continue_button">চালিয়ে যান</string>
+
+    <!-- Settings Screen -->
+    <string name="tasbih_settings_title">তাসবিহ সেটিংস</string>
+    <string name="tasbih_settings_subtitle">গণনার পছন্দসমূহ</string>
+    <string name="tasbih_settings_sound_title">ট্যাপ সাউন্ড</string>
+    <string name="tasbih_settings_sound_subtitle">প্রতি গণনায় এবং লক্ষ্য পূরণে মৃদু শব্দ</string>
+    <string name="tasbih_settings_haptic_title">হ্যাপটিক ফিডব্যাক</string>
+    <string name="tasbih_settings_haptic_subtitle">প্রতি গণনায় এবং লক্ষ্য পূরণে হালকা ভাইব্রেশন</string>
+    <string name="tasbih_settings_info_note">গণনার সময় স্ক্রিন স্বয়ংক্রিয়ভাবে চালু থাকে এবং থিম মূল অ্যাপ অনুযায়ী অনুসরণ করে।</string>
 </resources>
