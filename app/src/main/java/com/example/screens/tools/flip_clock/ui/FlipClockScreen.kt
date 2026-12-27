@@ -168,8 +168,12 @@ fun FlipClockScreen(
                 PAGE_STOPWATCH -> {
                     FlipStopwatchContent(
                         uiState = stopwatchUiState,
+                        dateDayLabel = uiState.timeSnapshot.dateDayLabel,
+                        batteryStatus = uiState.batteryStatus,
                         fontStyle = uiState.fontStyle,
                         palette = palette,
+                        onScreenTapped = stopwatchViewModel::onScreenTapped,
+                        onControlsInteractionChanged = stopwatchViewModel::onControlsInteractionChanged,
                         onPrimaryActionClick = stopwatchViewModel::onPrimaryAction,
                         onResetClick = stopwatchViewModel::onReset
                     )
@@ -313,7 +317,7 @@ internal fun FlipClockContent(
  * - Two-finger pinch adjusts [onZoomChange] continuously and never triggers [onTap].
  * - Single tap (within touch slop, unconsumed by overlay buttons) triggers [onTap].
  */
-private suspend fun PointerInputScope.detectClockTapAndPinch(
+internal suspend fun PointerInputScope.detectClockTapAndPinch(
     onTap: () -> Unit,
     onZoomChange: (Float) -> Unit
 ) {

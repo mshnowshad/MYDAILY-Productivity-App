@@ -9,6 +9,7 @@ import com.example.screens.tools.flip_clock.domain.StopwatchCalculator
 import com.example.screens.tools.flip_clock.domain.StopwatchPersistedState
 import com.example.screens.tools.flip_clock.domain.StopwatchSnapshot
 import com.example.screens.tools.flip_clock.domain.StopwatchStatus
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +34,8 @@ import kotlinx.coroutines.launch
 class StopwatchViewModel(
     private val stateRepository: StopwatchStateDataSource,
     private val elapsedRealtimeMillis: () -> Long = { SystemClock.elapsedRealtime() },
-    private val bootCountProvider: () -> Int? = { null }
+    private val bootCountProvider: () -> Int? = { null },
+    private val controlsAutoHideMillis: Long = DEFAULT_CONTROLS_AUTO_HIDE_MS
 ) : ViewModel() {
 
     private data class TimingAnchor(
@@ -55,6 +57,9 @@ class StopwatchViewModel(
 
     private val _uiState = MutableStateFlow(StopwatchUiState())
     val uiState: StateFlow<StopwatchUiState> = _uiState.asStateFlow()
+
+    private var autoHideJob: Job? = null
+    private var isControlsInteracting: Boolean = false
 
     init {
         restorePersistedState()
@@ -87,11 +92,18 @@ class StopwatchViewModel(
                 currentElapsedRealtimeMillis = elapsedRealtimeMillis()
             ) ?: restored.accumulatedElapsedMillis
 
+            val shouldShowControls = restored.status != StopwatchStatus.RUNNING
             _uiState.value = StopwatchUiState(
                 status = restored.status,
                 snapshot = StopwatchCalculator.createSnapshot(initialElapsed),
+                isControlsVisible = shouldShowControls,
                 isRestored = true
             )
+            if (restored.status == StopwatchStatus.PAUSED) {
+                scheduleControlsAutoHide()
+            } else {
+                cancelAutoHide()
+            }
 
             if (restored.wasRecoveredFromInvalidClock) {
                 persistCurrentAnchor()
@@ -178,10 +190,35 @@ class StopwatchViewModel(
         }
     }
 
+    fun onScreenTapped() {
+        val status = anchorFlow.value.status
+        if (status == StopwatchStatus.IDLE) {
+            cancelAutoHide()
+            _uiState.update { if (it.isControlsVisible) it else it.copy(isControlsVisible = true) }
+            return
+        }
+        _uiState.update { if (it.isControlsVisible) it else it.copy(isControlsVisible = true) }
+        if (!isControlsInteracting) {
+            scheduleControlsAutoHide()
+        }
+    }
+
+    fun onControlsInteractionChanged(isInteracting: Boolean) {
+        if (isControlsInteracting == isInteracting) return
+        isControlsInteracting = isInteracting
+        if (isInteracting) {
+            cancelAutoHide()
+        } else if (anchorFlow.value.status != StopwatchStatus.IDLE && _uiState.value.isControlsVisible) {
+            scheduleControlsAutoHide()
+        }
+    }
+
     fun onStart() {
         val current = anchorFlow.value
         if (current.status != StopwatchStatus.IDLE) return
 
+        cancelAutoHide()
+        isControlsInteracting = false
         val startRef = elapsedRealtimeMillis()
         anchorFlow.value = TimingAnchor(
             status = StopwatchStatus.RUNNING,
@@ -192,6 +229,7 @@ class StopwatchViewModel(
         _uiState.value = StopwatchUiState(
             status = StopwatchStatus.RUNNING,
             snapshot = StopwatchCalculator.createSnapshot(0L),
+            isControlsVisible = false,
             isRestored = true
         )
         persistCurrentAnchor()
@@ -218,8 +256,11 @@ class StopwatchViewModel(
         _uiState.value = StopwatchUiState(
             status = StopwatchStatus.PAUSED,
             snapshot = StopwatchCalculator.createSnapshot(exactElapsed),
+            isControlsVisible = true,
             isRestored = true
         )
+        isControlsInteracting = false
+        scheduleControlsAutoHide()
         persistCurrentAnchor()
     }
 
@@ -227,6 +268,8 @@ class StopwatchViewModel(
         val current = anchorFlow.value
         if (current.status != StopwatchStatus.PAUSED) return
 
+        cancelAutoHide()
+        isControlsInteracting = false
         val resumedElapsed = current.accumulatedElapsedMillis.coerceAtLeast(0L)
         val startRef = elapsedRealtimeMillis()
         anchorFlow.value = TimingAnchor(
@@ -238,6 +281,7 @@ class StopwatchViewModel(
         _uiState.value = StopwatchUiState(
             status = StopwatchStatus.RUNNING,
             snapshot = StopwatchCalculator.createSnapshot(resumedElapsed),
+            isControlsVisible = false,
             isRestored = true
         )
         persistCurrentAnchor()
@@ -249,6 +293,8 @@ class StopwatchViewModel(
             return
         }
 
+        cancelAutoHide()
+        isControlsInteracting = false
         anchorFlow.value = TimingAnchor(
             status = StopwatchStatus.IDLE,
             accumulatedElapsedMillis = 0L,
@@ -258,6 +304,7 @@ class StopwatchViewModel(
         _uiState.value = StopwatchUiState(
             status = StopwatchStatus.IDLE,
             snapshot = StopwatchSnapshot(),
+            isControlsVisible = true,
             isRestored = true
         )
         persistCurrentAnchor()
@@ -277,9 +324,35 @@ class StopwatchViewModel(
             snapshot = StopwatchCalculator.createSnapshot(
                 if (fallbackStatus == StopwatchStatus.PAUSED) clamped else 0L
             ),
+            isControlsVisible = true,
             isRestored = true
         )
+        if (fallbackStatus == StopwatchStatus.PAUSED) {
+            scheduleControlsAutoHide()
+        } else {
+            cancelAutoHide()
+        }
         persistCurrentAnchor()
+    }
+
+    private fun scheduleControlsAutoHide() {
+        cancelAutoHide()
+        autoHideJob = viewModelScope.launch {
+            delay(controlsAutoHideMillis)
+            if (isControlsInteracting) return@launch
+            _uiState.update { current ->
+                if (current.status == StopwatchStatus.IDLE || !current.isControlsVisible) {
+                    current
+                } else {
+                    current.copy(isControlsVisible = false)
+                }
+            }
+        }
+    }
+
+    private fun cancelAutoHide() {
+        autoHideJob?.cancel()
+        autoHideJob = null
     }
 
     private fun updateSnapshotIfChanged(status: StopwatchStatus, elapsedMillis: Long) {
@@ -310,18 +383,27 @@ class StopwatchViewModel(
         }
     }
 
+    override fun onCleared() {
+        cancelAutoHide()
+        super.onCleared()
+    }
+
     companion object {
+        const val DEFAULT_CONTROLS_AUTO_HIDE_MS = 3_000L
+
         fun factory(
             stateRepository: StopwatchStateDataSource,
             elapsedRealtimeMillis: () -> Long = { SystemClock.elapsedRealtime() },
-            bootCountProvider: () -> Int? = { null }
+            bootCountProvider: () -> Int? = { null },
+            controlsAutoHideMillis: Long = DEFAULT_CONTROLS_AUTO_HIDE_MS
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return StopwatchViewModel(
                     stateRepository = stateRepository,
                     elapsedRealtimeMillis = elapsedRealtimeMillis,
-                    bootCountProvider = bootCountProvider
+                    bootCountProvider = bootCountProvider,
+                    controlsAutoHideMillis = controlsAutoHideMillis
                 ) as T
             }
         }

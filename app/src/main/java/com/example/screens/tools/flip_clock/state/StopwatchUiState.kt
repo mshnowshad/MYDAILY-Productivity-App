@@ -9,6 +9,7 @@ import com.example.screens.tools.flip_clock.domain.StopwatchStatus
 data class StopwatchUiState(
     val status: StopwatchStatus = StopwatchStatus.IDLE,
     val snapshot: StopwatchSnapshot = StopwatchSnapshot(),
+    val isControlsVisible: Boolean = true,
     val isRestored: Boolean = false
 ) {
     val primaryAction: StopwatchPrimaryAction

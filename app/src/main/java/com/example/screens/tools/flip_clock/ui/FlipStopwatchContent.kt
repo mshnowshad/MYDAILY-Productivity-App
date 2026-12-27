@@ -1,24 +1,27 @@
 package com.example.screens.tools.flip_clock.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,9 +40,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -50,70 +61,115 @@ import com.example.R
 import com.example.screens.tools.flip_clock.domain.ClockFontStyle
 import com.example.screens.tools.flip_clock.domain.StopwatchPrimaryAction
 import com.example.screens.tools.flip_clock.state.StopwatchUiState
+import com.example.screens.tools.flip_clock.system.BatteryStatus
+import com.example.screens.tools.flip_clock.ui.components.FlipClockTopBarInfo
 import com.example.screens.tools.flip_clock.ui.components.FlipStopwatchDisplay
 
 /**
  * Minimalist Stopwatch page integrated seamlessly inside the Flip Clock module.
- * Reuses [FlipClockPalette], [FlipClockLayoutCalculator], and the split-flap cards
- * with zero extra navigation chrome, tabs, toolbars, or separate theme tokens.
+ * Reuses [FlipClockPalette], [FlipClockLayoutCalculator], [FlipClockTopBarInfo],
+ * [detectClockTapAndPinch], and the split-flap cards with zero extra navigation
+ * chrome, tabs, toolbars, or separate theme tokens.
  */
 @Composable
 internal fun FlipStopwatchContent(
     uiState: StopwatchUiState,
+    dateDayLabel: String,
+    batteryStatus: BatteryStatus,
     fontStyle: ClockFontStyle,
     palette: FlipClockPalette,
+    onScreenTapped: () -> Unit,
+    onControlsInteractionChanged: (Boolean) -> Unit,
     onPrimaryActionClick: () -> Unit,
     onResetClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var zoomScale by rememberSaveable {
+        mutableFloatStateOf(FlipClockLayoutCalculator.DEFAULT_ZOOM_SCALE)
+    }
+    val currentOnScreenTapped by rememberUpdatedState(onScreenTapped)
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(palette.background)
+            .pointerInput(Unit) {
+                detectClockTapAndPinch(
+                    onTap = { currentOnScreenTapped() },
+                    onZoomChange = { zoomFactor ->
+                        zoomScale = (zoomScale * zoomFactor).coerceIn(
+                            FlipClockLayoutCalculator.MIN_ZOOM_SCALE,
+                            FlipClockLayoutCalculator.MAX_ZOOM_SCALE
+                        )
+                    }
+                )
+            }
             .windowInsetsPadding(WindowInsets.displayCutout)
             .testTag("flip_stopwatch_root")
     ) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize()
         ) {
-            val controlsReserve = (maxHeight * 0.21f).coerceIn(68.dp, 96.dp)
-            val displayMaxHeight = (maxHeight - controlsReserve).coerceAtLeast(120.dp)
-            val controlsGap = (maxHeight * 0.065f).coerceIn(18.dp, 34.dp)
-
-            val metrics = remember(maxWidth, displayMaxHeight, fontStyle) {
+            val metrics = remember(maxWidth, maxHeight, fontStyle, zoomScale) {
                 FlipClockLayoutCalculator.calculate(
                     maxWidth = maxWidth,
-                    maxHeight = displayMaxHeight,
+                    maxHeight = maxHeight,
                     showSeconds = true,
                     showAmPm = false,
                     fontStyle = fontStyle,
-                    zoomScale = FlipClockLayoutCalculator.DEFAULT_ZOOM_SCALE
+                    zoomScale = zoomScale
                 )
             }
 
-            Column(
+            // Reused supporting information bar (Top-left Date & Day, Top-right Battery)
+            FlipClockTopBarInfo(
+                dateDayLabel = dateDayLabel,
+                batteryStatus = batteryStatus,
+                isControlsVisible = false,
+                metrics = metrics,
+                palette = palette,
                 modifier = Modifier
-                    .fillMaxSize()
+                    .align(Alignment.TopCenter)
                     .padding(
                         horizontal = metrics.horizontalSafePadding,
                         vertical = metrics.verticalSafePadding
-                    ),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                    )
+            )
+
+            // Centered Mechanical Split-Flap Stopwatch (never shifts when controls slide)
+            FlipStopwatchDisplay(
+                snapshot = uiState.snapshot,
+                metrics = metrics,
+                palette = palette,
+                fontStyle = fontStyle,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = metrics.horizontalSafePadding)
+            )
+
+            // Bottom auto-hiding controls overlay (slides up to appear, slides down to hide)
+            AnimatedVisibility(
+                visible = uiState.isControlsVisible,
+                enter = slideInVertically(
+                    animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+                    initialOffsetY = { fullHeight -> fullHeight }
+                ) + fadeIn(animationSpec = tween(durationMillis = 220)),
+                exit = slideOutVertically(
+                    animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+                    targetOffsetY = { fullHeight -> fullHeight }
+                ) + fadeOut(animationSpec = tween(durationMillis = 200)),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        horizontal = metrics.horizontalSafePadding,
+                        vertical = metrics.verticalSafePadding
+                    )
             ) {
-                FlipStopwatchDisplay(
-                    snapshot = uiState.snapshot,
-                    metrics = metrics,
-                    palette = palette,
-                    fontStyle = fontStyle
-                )
-
-                Spacer(modifier = Modifier.height(controlsGap))
-
                 StopwatchControlsRow(
                     primaryAction = uiState.primaryAction,
                     isResetVisible = uiState.isResetVisible,
                     palette = palette,
+                    onInteractionChanged = onControlsInteractionChanged,
                     onPrimaryActionClick = onPrimaryActionClick,
                     onResetClick = onResetClick
                 )
@@ -127,9 +183,26 @@ private fun StopwatchControlsRow(
     primaryAction: StopwatchPrimaryAction,
     isResetVisible: Boolean,
     palette: FlipClockPalette,
+    onInteractionChanged: (Boolean) -> Unit,
     onPrimaryActionClick: () -> Unit,
     onResetClick: () -> Unit
 ) {
+    val primaryInteractionSource = remember { MutableInteractionSource() }
+    val resetInteractionSource = remember { MutableInteractionSource() }
+    val isPrimaryPressed by primaryInteractionSource.collectIsPressedAsState()
+    val isResetPressed by resetInteractionSource.collectIsPressedAsState()
+    val isInteracting = isPrimaryPressed || (isResetVisible && isResetPressed)
+
+    val currentOnInteractionChanged by rememberUpdatedState(onInteractionChanged)
+    LaunchedEffect(isInteracting) {
+        currentOnInteractionChanged(isInteracting)
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            currentOnInteractionChanged(false)
+        }
+    }
+
     val primaryLabelRes = when (primaryAction) {
         StopwatchPrimaryAction.START -> R.string.fc_stopwatch_start
         StopwatchPrimaryAction.PAUSE -> R.string.fc_stopwatch_pause
@@ -159,6 +232,7 @@ private fun StopwatchControlsRow(
         if (primaryAction == StopwatchPrimaryAction.PAUSE) {
             FilledTonalButton(
                 onClick = onPrimaryActionClick,
+                interactionSource = primaryInteractionSource,
                 shape = CircleShape,
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = palette.controlSurface,
@@ -189,6 +263,7 @@ private fun StopwatchControlsRow(
         } else {
             Button(
                 onClick = onPrimaryActionClick,
+                interactionSource = primaryInteractionSource,
                 shape = CircleShape,
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
                 modifier = Modifier
@@ -222,6 +297,7 @@ private fun StopwatchControlsRow(
         ) {
             OutlinedButton(
                 onClick = onResetClick,
+                interactionSource = resetInteractionSource,
                 shape = CircleShape,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = palette.controlSurface,

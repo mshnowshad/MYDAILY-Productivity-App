@@ -346,4 +346,147 @@ class StopwatchLogicTest {
             runCurrent()
         }
     }
+
+    @Test
+    fun viewModel_autoHideControlsFlowRespectsStartTapRestartAndActiveInteraction() = runTest(testDispatcher) {
+        var monotonicNow = 10_000L
+        val repo = FakeStopwatchStateRepository()
+        val vm = StopwatchViewModel(
+            stateRepository = repo,
+            elapsedRealtimeMillis = { monotonicNow },
+            controlsAutoHideMillis = 3_000L
+        )
+
+        try {
+            runCurrent()
+            // Idle: Start button stays visible
+            assertTrue(vm.uiState.value.isControlsVisible)
+            advanceTimeBy(10_000L)
+            runCurrent()
+            assertTrue(vm.uiState.value.isControlsVisible)
+
+            // Start: controls hide automatically while stopwatch starts running
+            vm.onStart()
+            runCurrent()
+            assertEquals(StopwatchStatus.RUNNING, vm.uiState.value.status)
+            assertFalse(vm.uiState.value.isControlsVisible)
+
+            // Tap display while running -> controls appear and stay visible before 3s
+            monotonicNow = 12_000L
+            vm.onScreenTapped()
+            runCurrent()
+            assertTrue(vm.uiState.value.isControlsVisible)
+            assertEquals(StopwatchPrimaryAction.PAUSE, vm.uiState.value.primaryAction)
+
+            // 2s later: still visible; tap again to restart the 3s countdown
+            monotonicNow = 14_000L
+            advanceTimeBy(2_000L)
+            runCurrent()
+            assertTrue(vm.uiState.value.isControlsVisible)
+            vm.onScreenTapped()
+            runCurrent()
+
+            // 2s after second tap (4s after first): still visible because countdown restarted
+            monotonicNow = 16_000L
+            advanceTimeBy(2_000L)
+            runCurrent()
+            assertTrue(vm.uiState.value.isControlsVisible)
+
+            // User holds button before timeout -> must NOT auto-hide while interacting
+            vm.onControlsInteractionChanged(true)
+            monotonicNow = 20_000L
+            advanceTimeBy(4_000L)
+            runCurrent()
+            assertTrue(vm.uiState.value.isControlsVisible)
+
+            // User releases button -> auto-hides after 3s while timing continues accurately
+            vm.onControlsInteractionChanged(false)
+            monotonicNow = 23_100L
+            advanceTimeBy(3_100L)
+            runCurrent()
+            assertFalse(vm.uiState.value.isControlsVisible)
+            assertEquals(StopwatchStatus.RUNNING, vm.uiState.value.status)
+            assertEquals("00:00:13", vm.uiState.value.snapshot.accessibleTimeLabel)
+
+            // Pause -> Resume + Reset appear, then auto-hide after 3s
+            vm.onScreenTapped()
+            runCurrent()
+            vm.onPause()
+            runCurrent()
+            assertEquals(StopwatchStatus.PAUSED, vm.uiState.value.status)
+            assertTrue(vm.uiState.value.isControlsVisible)
+            assertTrue(vm.uiState.value.isResetVisible)
+
+            advanceTimeBy(3_000L)
+            runCurrent()
+            assertFalse(vm.uiState.value.isControlsVisible)
+
+            // Tap while paused -> reveals Resume + Reset again; Reset returns to Idle (always visible)
+            vm.onScreenTapped()
+            runCurrent()
+            assertTrue(vm.uiState.value.isControlsVisible)
+            assertTrue(vm.uiState.value.isResetVisible)
+
+            vm.onReset()
+            runCurrent()
+            assertEquals(StopwatchStatus.IDLE, vm.uiState.value.status)
+            assertTrue(vm.uiState.value.isControlsVisible)
+            assertFalse(vm.uiState.value.isResetVisible)
+        } finally {
+            vm.setTickerActive(false)
+            runCurrent()
+        }
+    }
+
+    @Test
+    fun viewModel_restoredStatesSetInitialControlsVisibilityCorrectly() = runTest(testDispatcher) {
+        val runningRepo = FakeStopwatchStateRepository(
+            initial = StopwatchPersistedState(
+                status = StopwatchStatus.RUNNING,
+                accumulatedElapsedMillis = 5_000L,
+                startElapsedRealtimeMillis = 10_000L,
+                savedBootCount = 1
+            )
+        )
+        val runningVm = StopwatchViewModel(
+            stateRepository = runningRepo,
+            elapsedRealtimeMillis = { 12_000L },
+            bootCountProvider = { 1 },
+            controlsAutoHideMillis = 3_000L
+        )
+        try {
+            runCurrent()
+            assertEquals(StopwatchStatus.RUNNING, runningVm.uiState.value.status)
+            assertFalse(runningVm.uiState.value.isControlsVisible)
+        } finally {
+            runningVm.setTickerActive(false)
+            runCurrent()
+        }
+
+        val pausedRepo = FakeStopwatchStateRepository(
+            initial = StopwatchPersistedState(
+                status = StopwatchStatus.PAUSED,
+                accumulatedElapsedMillis = 8_000L,
+                startElapsedRealtimeMillis = null,
+                savedBootCount = null
+            )
+        )
+        val pausedVm = StopwatchViewModel(
+            stateRepository = pausedRepo,
+            elapsedRealtimeMillis = { 12_000L },
+            bootCountProvider = { 1 },
+            controlsAutoHideMillis = 3_000L
+        )
+        try {
+            runCurrent()
+            assertEquals(StopwatchStatus.PAUSED, pausedVm.uiState.value.status)
+            assertTrue(pausedVm.uiState.value.isControlsVisible)
+            advanceTimeBy(3_000L)
+            runCurrent()
+            assertFalse(pausedVm.uiState.value.isControlsVisible)
+        } finally {
+            pausedVm.setTickerActive(false)
+            runCurrent()
+        }
+    }
 }
